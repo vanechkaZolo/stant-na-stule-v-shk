@@ -936,7 +936,7 @@
   requestAnimationFrame(loop);
 
   // ============================================================
-  //  Ввод — ИСПРАВЛЕНО: игнор полей, русская раскладка, снятие фокуса
+  //  Ввод
   // ============================================================
   function isTypingTarget(t) {
     if (!t) return false;
@@ -981,7 +981,7 @@
   cvs.addEventListener('pointercancel', releasePointer);
 
   // ============================================================
-  //  Авторизация UI
+  //  Авторизация БЕЗ подтверждения почты
   // ============================================================
   const authScreen    = document.getElementById('authScreen');
   const authName      = document.getElementById('authName');
@@ -1037,10 +1037,10 @@
         await sb.signIn(email, password);
       } else {
         const data = await sb.signUp(email, password);
-        if (!data.access_token) {
-          setAuthMsg('Проверь почту — нужно подтвердить email', true);
-          authSubmit.disabled = false;
-          return;
+        // Если сессия не пришла (подтверждение всё ещё включено в Supabase),
+        // пробуем сразу войти по логину/паролю:
+        if (!data || !data.access_token) {
+          await sb.signIn(email, password);
         }
       }
       onAuthSuccess();
