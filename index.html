@@ -13,6 +13,129 @@
     -webkit-tap-highlight-color: transparent;
   }
   canvas { display: block; touch-action: none; }
+
+  /* Меню в стиле Menu Kit */
+  #menuScreen {
+    position: fixed; inset: 0; z-index: 10;
+    background: #1a0f2e;
+    display: flex; flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  #menuBg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .menu-content {
+    position: relative; z-index: 2;
+    padding: 28px 40px;
+    height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+  .menu-header {
+    display: flex; align-items: center; justify-content: space-between;
+    color: #fff;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.5);
+  }
+  .menu-logo {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #fff8e7;
+  }
+  .menu-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #fff8e7;
+    margin-top: 4px;
+  }
+  .menu-sub {
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: 0.75;
+    margin-top: 4px;
+    color: #fff;
+  }
+  .coin-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(20, 10, 30, 0.65);
+    border: 1px solid rgba(255, 210, 130, 0.5);
+    padding: 8px 18px 8px 10px;
+    border-radius: 40px;
+    color: #ffd166;
+    font-weight: 700;
+    font-size: 18px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.35);
+  }
+  .coin-badge canvas { width: 30px; height: 30px; }
+
+  .menu-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 40px;
+  }
+  .menu-items {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: min(360px, 80vw);
+    position: relative;
+  }
+  .menu-item {
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    padding: 12px 6px;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(15px, 1.5vw, 20px);
+    letter-spacing: 2.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .menu-item:hover {
+    color: #fff;
+    padding-left: 16px;
+    border-bottom-color: #ffd166;
+    text-shadow: 0 0 18px rgba(255, 209, 102, 0.8);
+    letter-spacing: 3px;
+  }
+  .menu-item.active {
+    color: #ffd166;
+    border-bottom-color: #ffd166;
+  }
+  .menu-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .menu-arrow.left { left: -54px; }
+  .menu-arrow.right { right: -54px; }
+
+  /* Экраны поверх меню */
   #hud {
     position: fixed; top: 16px; left: 16px; right: 16px;
     display: flex; justify-content: space-between; align-items: flex-start;
@@ -84,6 +207,7 @@
   }
   #caughtMsg small { display: block; font-size: 22px; margin-top: 10px; color: #ffd166; }
   #caughtMsg.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
   .overlay {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(20, 12, 8, 0.78); backdrop-filter: blur(6px);
@@ -105,11 +229,6 @@
   .card p { opacity: 0.8; font-size: 15px; line-height: 1.55; margin-bottom: 8px; }
   .card p strong { color: #ffd166; font-size: 20px; }
   .card .tip { font-size: 13px; opacity: 0.65; font-style: italic; margin-top: 14px; }
-  .keys { display: inline-flex; gap: 8px; margin: 18px 0 24px; flex-wrap: wrap; justify-content: center; }
-  .key {
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600;
-  }
   input[type="text"], input[type="password"] {
     width: 100%; padding: 14px 16px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.25);
@@ -160,6 +279,14 @@
   .leader-row .meta { font-size: 11px; opacity: 0.55; margin-left: 8px; }
   .leader-row.me { border-color: #7cf7a0; background: rgba(124,247,160,0.1); }
   .empty { opacity: 0.55; font-style: italic; padding: 20px 0; }
+  .shop-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px; margin: 8px 0;
+    background: rgba(255,255,255,0.07); border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .shop-item .name { font-weight: 700; }
+  .shop-item .price { color: #ffd166; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -177,6 +304,7 @@
 <div id="combo"></div>
 <div id="caughtMsg"></div>
 
+<!-- ЭКРАН ВХОДА -->
 <div id="authScreen" class="overlay">
   <div class="card">
     <h1>🏫 Вход в класс</h1>
@@ -191,23 +319,45 @@
   </div>
 </div>
 
-<div id="mainMenu" class="overlay hidden">
-  <div class="card">
-    <h1>🏫 Качайся на стуле</h1>
-    <p>Ты сидишь на уроке. Учительница пишет на доске — можно качаться.</p>
-    <p>Откидывайся назад и собирай звёзды головой, но <strong style="color:#ff6666">не попадись!</strong></p>
-    <div class="keys">
-      <div class="key">A / ← — качает назад</div>
-      <div class="key">D / → — возвращает на пол</div>
+<!-- МЕНЮ В СТИЛЕ MENU KIT -->
+<div id="menuScreen" class="hidden">
+  <canvas id="menuBg"></canvas>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div>
+        <div class="menu-logo">МЕНЮ ИГРЫ</div>
+        <div class="menu-sub">КАЧАЙСЯ НА СТУЛЕ</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="30" height="30"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
     </div>
-    <p class="tip">Время идёт только пока качаешься. Спалит училка — конец игры, как и падение!</p>
-    <br>
-    <button id="startBtn">Начать урок</button>
-    <button id="leadersBtn" class="secondary">🏆 Таблица лидеров</button>
-    <button id="logoutBtn" class="secondary">🚪 Выйти из аккаунта</button>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item" id="menuContinue">Продолжить</button>
+        <button class="menu-item" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Опции / Магазин</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item" id="menuLogout">Выйти</button>
+        <div class="menu-arrow left" id="arrowLeft">‹</div>
+        <div class="menu-arrow right" id="arrowRight">›</div>
+      </div>
+    </div>
   </div>
 </div>
 
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Золотая монета с сосиской в тесте = 10 очков</p>
+    <div id="shopList"></div>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ТАБЛИЦА ЛИДЕРОВ -->
 <div id="leadersScreen" class="overlay hidden">
   <div class="card">
     <h1>🏆 Таблица лидеров</h1>
@@ -216,11 +366,13 @@
   </div>
 </div>
 
+<!-- ЭКРАН ПРОИГРЫША -->
 <div id="over" class="overlay hidden">
   <div class="card">
     <h1 id="overTitle">💥 Ты упал со стула!</h1>
     <p>Очки: <strong id="finalScore">0</strong></p>
     <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">0</strong></p>
     <p>Рекорд: <strong id="finalBest">0</strong></p>
     <br>
     <button id="retryBtn">Ещё раз</button>
@@ -236,9 +388,7 @@
   const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
 
   const sb = {
-    headers() {
-      return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
-    },
+    headers() { return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }; },
     async request(path, opts = {}) {
       const res = await fetch(SUPABASE_URL + path, {
         method: opts.method || 'GET',
@@ -261,14 +411,18 @@
     async createUser(login, password) {
       return this.request('/rest/v1/users', { method: 'POST', body: { login, password } });
     },
-    async insertScore(row) {
-      return this.request('/rest/v1/scores', { method: 'POST', body: row });
+    async updateUserCoins(userId, coins) {
+      return this.request('/rest/v1/users?id=eq.' + userId, { method: 'PATCH', body: { coins } });
     },
+    async insertScore(row) { return this.request('/rest/v1/scores', { method: 'POST', body: row }); },
     async getTopScores(limit = 10) {
       return this.request('/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=' + limit);
     }
   };
 
+  // ============================================================
+  //  Canvas и настройки
+  // ============================================================
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
   let W = 0, H = 0, dpr = 1;
@@ -286,7 +440,8 @@
     PUSH: 10.5, PULL: 12.0, RETURN_K: 7.5, RETURN_D: 9.0,
     MAX_TILT: 1.15, CATCH_TOL: 0.18, TOL: 0.09, HOLD: 0.14,
     TARGET_R: 265, SPAWN_DELAY: 0.28,
-    ROCK_THRESHOLD: 0.12
+    ROCK_THRESHOLD: 0.12,
+    COIN_RATE: 10 // 1 монета = 10 очков
   };
 
   const state = {
@@ -297,6 +452,8 @@
     particles: [], caughtCooldown: 0, caughtFlash: 0,
     elapsed: 0,
     playerName: '',
+    playerId: null,
+    coins: +(localStorage.getItem('chairCoins') || 0),
     runSaved: false,
     overReason: 'fall'
   };
@@ -304,6 +461,148 @@
   let inputBack = false, inputLevel = false;
   let lastTeacherState = '';
 
+  // ============================================================
+  //  Отрисовка монеты (сосиска в тесте)
+  // ============================================================
+  function drawSausageCoin(targetCtx, size) {
+    const r = size / 2;
+    targetCtx.save();
+    // Круг монеты
+    const g = targetCtx.createRadialGradient(r * 0.6, r * 0.5, 2, r, r, r);
+    g.addColorStop(0, '#fff2a8');
+    g.addColorStop(0.55, '#ffd166');
+    g.addColorStop(1, '#c98a1a');
+    targetCtx.fillStyle = g;
+    targetCtx.beginPath();
+    targetCtx.arc(r, r, r - 1, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.strokeStyle = '#8a5a10';
+    targetCtx.lineWidth = Math.max(1, size * 0.04);
+    targetCtx.stroke();
+
+    // Внутренний ободок
+    targetCtx.strokeStyle = 'rgba(138,90,16,0.55)';
+    targetCtx.lineWidth = Math.max(1, size * 0.025);
+    targetCtx.beginPath();
+    targetCtx.arc(r, r, r * 0.78, 0, Math.PI * 2);
+    targetCtx.stroke();
+
+    // Сосиска в тесте (по диагонали)
+    targetCtx.save();
+    targetCtx.translate(r, r);
+    targetCtx.rotate(-Math.PI / 4);
+
+    // Тесто
+    targetCtx.fillStyle = '#e8b06a';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, size * 0.30, size * 0.13, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+    // Сосиска
+    targetCtx.fillStyle = '#c94a3a';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, size * 0.24, size * 0.075, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+    // Горчица / блик
+    targetCtx.strokeStyle = '#ffe27a';
+    targetCtx.lineWidth = Math.max(1, size * 0.025);
+    targetCtx.beginPath();
+    for (let i = -2; i <= 2; i++) {
+      const x = i * size * 0.075;
+      if (i === -2) targetCtx.moveTo(x, 0);
+      else {
+        const y = (i % 2 === 0 ? 1 : -1) * size * 0.02;
+        targetCtx.lineTo(x, y);
+      }
+    }
+    targetCtx.stroke();
+    targetCtx.restore();
+    targetCtx.restore();
+  }
+
+  // ============================================================
+  //  Фон меню (закат, горы, лес)
+  // ============================================================
+  function drawMenuBackground() {
+    const bg = document.getElementById('menuBg');
+    const bctx = bg.getContext('2d');
+    const mw = bg.clientWidth || window.innerWidth;
+    const mh = bg.clientHeight || window.innerHeight;
+    bg.width = mw * dpr;
+    bg.height = mh * dpr;
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Небо
+    const sky = bctx.createLinearGradient(0, 0, 0, mh * 0.65);
+    sky.addColorStop(0, '#ffb65c');
+    sky.addColorStop(0.5, '#ff8a5c');
+    sky.addColorStop(1, '#c9597a');
+    bctx.fillStyle = sky;
+    bctx.fillRect(0, 0, mw, mh);
+
+    // Солнце
+    bctx.fillStyle = 'rgba(255, 235, 180, 0.9)';
+    bctx.beginPath();
+    bctx.arc(mw * 0.72, mh * 0.30, mh * 0.10, 0, Math.PI * 2);
+    bctx.fill();
+
+    // Облака
+    bctx.fillStyle = 'rgba(255, 210, 160, 0.45)';
+    for (let i = 0; i < 4; i++) {
+      const cx = mw * (0.1 + i * 0.28);
+      const cy = mh * (0.12 + (i % 2) * 0.08);
+      bctx.beginPath();
+      bctx.ellipse(cx, cy, mw * 0.12, mh * 0.025, 0, 0, Math.PI * 2);
+      bctx.fill();
+    }
+
+    // Дальние горы
+    bctx.fillStyle = '#d95a5a';
+    bctx.beginPath();
+    bctx.moveTo(0, mh * 0.55);
+    bctx.lineTo(mw * 0.15, mh * 0.35);
+    bctx.lineTo(mw * 0.28, mh * 0.44);
+    bctx.lineTo(mw * 0.42, mh * 0.32);
+    bctx.lineTo(mw * 0.55, mh * 0.42);
+    bctx.lineTo(mw * 0.7, mh * 0.34);
+    bctx.lineTo(mw * 0.85, mh * 0.45);
+    bctx.lineTo(mw, mh * 0.38);
+    bctx.lineTo(mw, mh);
+    bctx.lineTo(0, mh);
+    bctx.closePath();
+    bctx.fill();
+
+    // Лес (несколько слоёв)
+    function drawPines(baseY, color, count, height) {
+      bctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        const x = (mw / count) * i + (i % 2 ? 10 : 0);
+        const h = height * (0.7 + ((i * 37) % 10) / 20);
+        const w = h * 0.55;
+        bctx.beginPath();
+        bctx.moveTo(x, baseY - h);
+        bctx.lineTo(x + w / 2, baseY);
+        bctx.lineTo(x - w / 2, baseY);
+        bctx.closePath();
+        bctx.fill();
+      }
+    }
+    drawPines(mh * 0.72, '#5b2a55', 26, mh * 0.16);
+    drawPines(mh * 0.86, '#3a1a3d', 24, mh * 0.22);
+    drawPines(mh * 1.0,  '#1e0f22', 20, mh * 0.28);
+  }
+
+  // Рисуем иконку монеты в HUD меню
+  function renderCoinIcon() {
+    const icon = document.getElementById('coinIcon');
+    if (!icon) return;
+    const ictx = icon.getContext('2d');
+    ictx.clearRect(0, 0, icon.width, icon.height);
+    drawSausageCoin(ictx, icon.width);
+  }
+
+  // ============================================================
+  //  Игровая логика
+  // ============================================================
   function roundRect(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -377,6 +676,16 @@
     if (state.score <= 0) return;
     state.runSaved = true;
 
+    const earnedCoins = Math.floor(state.score / G.COIN_RATE);
+    if (earnedCoins > 0) {
+      state.coins += earnedCoins;
+      localStorage.setItem('chairCoins', state.coins);
+      updateCoinUI();
+      if (state.playerId) {
+        try { await sb.updateUserCoins(state.playerId, state.coins); } catch (e) {}
+      }
+    }
+
     if (state.score > state.best) {
       state.best = state.score;
       localStorage.setItem('chairBest', state.best);
@@ -403,8 +712,10 @@
     state.overReason = 'fall';
     inputBack = inputLevel = false;
     teacher.state = 'away'; teacher.timer = 3.2;
-    document.getElementById('mainMenu').classList.add('hidden');
+
+    document.getElementById('menuScreen').classList.add('hidden');
     document.getElementById('leadersScreen').classList.add('hidden');
+    document.getElementById('shopScreen').classList.add('hidden');
     document.getElementById('over').classList.add('hidden');
     document.getElementById('caughtMsg').classList.remove('show');
   }
@@ -429,12 +740,11 @@
     burst(p.px, p.py - 150 * p.scale, 40, state.overReason === 'caught' ? '#ff4444' : '#ff6b6b');
 
     const title = document.getElementById('overTitle');
-    title.textContent = state.overReason === 'caught'
-      ? '👩‍🏫 Училка спалила!'
-      : '💥 Ты упал со стула!';
+    title.textContent = state.overReason === 'caught' ? '👩‍🏫 Училка спалила!' : '💥 Ты упал со стула!';
 
     document.getElementById('finalScore').textContent = state.score;
     document.getElementById('finalTime').textContent = state.elapsed.toFixed(1) + 'с';
+    document.getElementById('finalCoins').textContent = '+' + Math.floor(state.score / G.COIN_RATE);
     document.getElementById('finalBest').textContent = state.best;
     setTimeout(() => document.getElementById('over').classList.remove('hidden'), 700);
   }
@@ -518,7 +828,7 @@
   }
 
   // ============================================================
-  //  Отрисовка
+  //  Отрисовка игры
   // ============================================================
   function drawClassroom() {
     const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.72);
@@ -740,21 +1050,13 @@
     ctx.beginPath(); ctx.arc(x, y, r * 2.3, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalAlpha = t.appear;
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, '#fffbe6'); grad.addColorStop(1, '#f5a623');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const ang = -Math.PI / 2 + i * Math.PI / 5;
-      const rr = (i % 2 === 0) ? r * 0.58 : r * 0.26;
-      const sx = x + Math.cos(ang) * rr;
-      const sy = y + Math.sin(ang) * rr;
-      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-    }
-    ctx.closePath(); ctx.fill();
+    // Вместо звезды рисуем монету с сосиской в тесте
+    const size = Math.max(24, r * 1.6);
+    ctx.save();
+    ctx.translate(x - size / 2, y - size / 2);
+    // Временный канвас-совместимый вызов
+    drawSausageCoin(ctx, size, x - size / 2, y - size / 2);
+    ctx.restore();
 
     if (t.hold > 0.005) {
       const prog = Math.min(1, t.hold / G.HOLD);
@@ -901,8 +1203,13 @@
   const timerEl = document.getElementById('timer');
   const comboEl = document.getElementById('combo');
   const teacherStatusEl = document.getElementById('teacherStatus');
+  const coinBalanceEl = document.getElementById('coinBalance');
 
   let lastScore = -1, lastBest = -1, lastCombo = -1, lastTime = -1;
+
+  function updateCoinUI() {
+    if (coinBalanceEl) coinBalanceEl.textContent = state.coins;
+  }
 
   function syncHud() {
     if (state.score !== lastScore) { scoreEl.textContent = state.score; lastScore = state.score; }
@@ -960,7 +1267,7 @@
     if (e.code === 'ArrowLeft'  || e.code === 'KeyA' || k === 'a' || k === 'ф') { inputBack  = true; e.preventDefault(); }
     if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') { inputLevel = true; e.preventDefault(); }
     if (e.code === 'Space' || e.code === 'Enter') {
-      if (!state.running && !document.getElementById('mainMenu').classList.contains('hidden')) startGame();
+      if (!state.running && !document.getElementById('menuScreen').classList.contains('hidden')) startGame();
     }
   });
 
@@ -999,7 +1306,8 @@
   const authSubmit    = document.getElementById('authSubmit');
   const tabLogin      = document.getElementById('tabLogin');
   const tabRegister   = document.getElementById('tabRegister');
-  const mainMenu      = document.getElementById('mainMenu');
+  const menuScreen    = document.getElementById('menuScreen');
+  const shopScreen    = document.getElementById('shopScreen');
   const leadersScreen = document.getElementById('leadersScreen');
   const overScreen    = document.getElementById('over');
   const userNameEl    = document.getElementById('userName');
@@ -1050,6 +1358,12 @@
       }
 
       state.playerName = login.slice(0, 16);
+      const userRow = await sb.findUser(login);
+      state.playerId = userRow ? userRow.id : null;
+      if (userRow && typeof userRow.coins === 'number') {
+        state.coins = userRow.coins;
+        localStorage.setItem('chairCoins', state.coins);
+      }
       localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
       onAuthSuccess();
     } catch (e) {
@@ -1066,17 +1380,30 @@
   function onAuthSuccess() {
     userNameEl.textContent = state.playerName;
     userBadge.style.display = 'block';
+    updateCoinUI();
     authScreen.classList.add('hidden');
-    mainMenu.classList.remove('hidden');
+    menuScreen.classList.remove('hidden');
+    drawMenuBackground();
+    renderCoinIcon();
   }
 
   // ============================================================
   //  Кнопки меню
   // ============================================================
-  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('menuPlay').addEventListener('click', startGame);
+  document.getElementById('menuContinue').addEventListener('click', startGame);
 
-  document.getElementById('leadersBtn').addEventListener('click', async () => {
-    mainMenu.classList.add('hidden');
+  document.getElementById('menuShop').addEventListener('click', () => {
+    shopScreen.classList.remove('hidden');
+    const list = document.getElementById('shopList');
+    list.innerHTML = '<div class="empty">Скоро тут будут скины и бусты!</div>';
+  });
+
+  document.getElementById('shopBackBtn').addEventListener('click', () => {
+    shopScreen.classList.add('hidden');
+  });
+
+  document.getElementById('menuLeaders').addEventListener('click', async () => {
     leadersScreen.classList.remove('hidden');
     const list = document.getElementById('leadersList');
     list.innerHTML = '<div class="empty">Загрузка...</div>';
@@ -1090,14 +1417,14 @@
 
   document.getElementById('leadersBackBtn').addEventListener('click', () => {
     leadersScreen.classList.add('hidden');
-    mainMenu.classList.remove('hidden');
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
+  document.getElementById('menuLogout').addEventListener('click', () => {
     localStorage.removeItem('chairUser');
     state.playerName = '';
+    state.playerId = null;
     userBadge.style.display = 'none';
-    mainMenu.classList.add('hidden');
+    menuScreen.classList.add('hidden');
     authScreen.classList.remove('hidden');
     authLogin.value = '';
     authPassword.value = '';
@@ -1111,7 +1438,9 @@
 
   document.getElementById('menuBtn').addEventListener('click', () => {
     overScreen.classList.add('hidden');
-    mainMenu.classList.remove('hidden');
+    menuScreen.classList.remove('hidden');
+    drawMenuBackground();
+    renderCoinIcon();
   });
 
   function renderLeaders(rows) {
@@ -1147,11 +1476,21 @@
   // ============================================================
   bestEl.textContent = state.best;
 
+  // Если уже вошли — сразу в меню
   try {
     const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
     if (saved && saved.login) {
       state.playerName = saved.login;
-      onAuthSuccess();
+      sb.findUser(saved.login).then(row => {
+        if (row) {
+          state.playerId = row.id;
+          if (typeof row.coins === 'number') {
+            state.coins = row.coins;
+            localStorage.setItem('chairCoins', state.coins);
+          }
+        }
+        onAuthSuccess();
+      }).catch(() => onAuthSuccess());
     }
   } catch (e) {}
 })();
