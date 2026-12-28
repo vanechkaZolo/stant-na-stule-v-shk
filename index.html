@@ -234,7 +234,7 @@
   'use strict';
 
   // ============================================================
-  //  SUPABASE — УЖЕ ВПИСАНЫ ОБА КЛЮЧА
+  //  SUPABASE
   // ============================================================
   const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
@@ -280,10 +280,12 @@
     loadSession() { try { const s = localStorage.getItem('sbSession'); if (s) this.session = JSON.parse(s); } catch (e) {} },
     currentUser() { return this.session ? this.session.user : null; },
     async insertScore(row) { return this.request('/rest/v1/scores', { method: 'POST', body: row }); },
-    async getTopScores(limit = 10) { return this.request('/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=' + limit); }
+    async getTopScores(limit = 10) { return this.request('/rest/v1/scores?select=name,score,time,created_at,user_id&order=score.desc&limit=' + limit); }
   };
   sb.loadSession();
 
+  // ============================================================
+  //  Игра
   // ============================================================
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
@@ -399,6 +401,7 @@
   }
 
   function startGame() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     state.running = true; state.over = false;
     state.theta = 0; state.omega = 0; state.score = 0; state.combo = 0; state.comboTimer = 0;
     state.t = 0; state.elapsed = 0; state.target = null; state.spawnDelay = 0.6;
@@ -933,18 +936,29 @@
   requestAnimationFrame(loop);
 
   // ============================================================
-  //  Ввод
+  //  Ввод — ИСПРАВЛЕНО: игнор полей, русская раскладка, снятие фокуса
   // ============================================================
+  function isTypingTarget(t) {
+    if (!t) return false;
+    const tag = t.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable;
+  }
+
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'ArrowLeft'  || e.code === 'KeyA') { inputBack  = true; e.preventDefault(); }
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') { inputLevel = true; e.preventDefault(); }
+    if (isTypingTarget(e.target)) return;
+
+    const k = (e.key || '').toLowerCase();
+    if (e.code === 'ArrowLeft'  || e.code === 'KeyA' || k === 'a' || k === 'ф') { inputBack  = true; e.preventDefault(); }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') { inputLevel = true; e.preventDefault(); }
     if (e.code === 'Space' || e.code === 'Enter') {
       if (!state.running && !document.getElementById('mainMenu').classList.contains('hidden')) startGame();
     }
   });
+
   window.addEventListener('keyup', (e) => {
-    if (e.code === 'ArrowLeft'  || e.code === 'KeyA') inputBack  = false;
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') inputLevel = false;
+    const k = (e.key || '').toLowerCase();
+    if (e.code === 'ArrowLeft'  || e.code === 'KeyA' || k === 'a' || k === 'ф') inputBack  = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') inputLevel = false;
   });
 
   const pointers = new Map();
