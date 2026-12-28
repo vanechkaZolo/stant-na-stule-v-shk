@@ -13,7 +13,6 @@
     -webkit-tap-highlight-color: transparent;
   }
   canvas { display: block; touch-action: none; }
-
   #hud {
     position: fixed; top: 16px; left: 16px; right: 16px;
     display: flex; justify-content: space-between; align-items: flex-start;
@@ -31,7 +30,15 @@
   .stat strong { display: block; font-size: 24px; margin-top: 2px; color: #ffe28a; }
   .right { text-align: right; }
   .center { text-align: center; }
-
+  #userBadge {
+    position: fixed; top: 84px; left: 16px;
+    background: rgba(40,30,20,0.75);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px; padding: 6px 14px;
+    color: #ffe28a; font-size: 13px; font-weight: 600;
+    z-index: 4; pointer-events: none;
+    backdrop-filter: blur(10px);
+  }
   #teacherStatus {
     position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
     padding: 8px 22px; border-radius: 22px;
@@ -57,15 +64,8 @@
     color: #ff8080;
     animation: pulseR 0.4s infinite;
   }
-  @keyframes pulseY {
-    0%, 100% { transform: translateX(-50%) scale(1); }
-    50% { transform: translateX(-50%) scale(1.06); }
-  }
-  @keyframes pulseR {
-    0%, 100% { transform: translateX(-50%) scale(1); }
-    50% { transform: translateX(-50%) scale(1.08); }
-  }
-
+  @keyframes pulseY { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+  @keyframes pulseR { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
   #combo {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.6);
     font-size: 44px; font-weight: 900; color: #7cf7a0;
@@ -74,7 +74,6 @@
     pointer-events: none; white-space: nowrap; z-index: 4;
   }
   #combo.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
   #caughtMsg {
     position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0.4);
     font-size: 56px; font-weight: 900; color: #ff4d4d;
@@ -85,37 +84,41 @@
   }
   #caughtMsg small { display: block; font-size: 22px; margin-top: 10px; color: #ffd166; }
   #caughtMsg.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
   .overlay {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(20, 12, 8, 0.78); backdrop-filter: blur(6px);
-    padding: 20px; z-index: 10;
-    animation: fadeIn 0.25s ease;
+    padding: 20px; z-index: 10; animation: fadeIn 0.25s ease;
   }
   .overlay.hidden { display: none; }
   @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-
   .card {
     background: linear-gradient(160deg, rgba(60,45,30,0.97), rgba(35,25,18,0.97));
     border: 1px solid rgba(255,220,140,0.25);
-    border-radius: 26px; padding: 36px 32px; text-align: center;
-    color: #fff; max-width: 440px; width: 100%;
+    border-radius: 26px; padding: 32px 28px; text-align: center;
+    color: #fff; max-width: 460px; width: 100%;
     box-shadow: 0 30px 80px rgba(0,0,0,0.7);
     animation: pop 0.35s cubic-bezier(.2,1.5,.4,1);
+    max-height: 90vh; overflow-y: auto;
   }
   @keyframes pop { from { transform: scale(0.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-
-  .card h1 { font-size: 28px; margin-bottom: 12px; letter-spacing: -0.5px; color: #ffe28a; }
+  .card h1 { font-size: 26px; margin-bottom: 12px; letter-spacing: -0.5px; color: #ffe28a; }
   .card p { opacity: 0.8; font-size: 15px; line-height: 1.55; margin-bottom: 8px; }
   .card p strong { color: #ffd166; font-size: 20px; }
   .card .tip { font-size: 13px; opacity: 0.65; font-style: italic; margin-top: 14px; }
-
   .keys { display: inline-flex; gap: 8px; margin: 18px 0 24px; flex-wrap: wrap; justify-content: center; }
   .key {
     background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
     border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600;
   }
-
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.35); color: #fff;
+    font-size: 16px; font-family: inherit;
+    margin: 8px 0; outline: none;
+  }
+  input:focus { border-color: #ffb347; box-shadow: 0 0 0 3px rgba(255,180,70,0.2); }
+  input::placeholder { color: rgba(255,255,255,0.35); }
   button {
     width: 100%; padding: 16px; border: none; border-radius: 16px;
     background: linear-gradient(135deg, #ffb347, #ff7e5f);
@@ -123,9 +126,40 @@
     box-shadow: 0 10px 30px rgba(255,140,60,0.4);
     transition: transform 0.15s, box-shadow 0.15s;
     font-family: inherit; letter-spacing: 0.5px;
+    margin-top: 10px;
   }
   button:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,140,60,0.55); }
   button:active { transform: translateY(1px) scale(0.98); }
+  button.secondary {
+    background: rgba(255,255,255,0.12); color: #fff; box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.25); font-size: 15px; padding: 12px;
+  }
+  button.secondary:hover { background: rgba(255,255,255,0.2); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .auth-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .auth-tabs button {
+    flex: 1; margin: 0; padding: 10px; font-size: 14px;
+    background: rgba(255,255,255,0.08); color: #fff; box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .auth-tabs button.active {
+    background: linear-gradient(135deg, #ffb347, #ff7e5f);
+    color: #2a1a08; border-color: transparent;
+  }
+  .auth-error { color: #ff8080; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .auth-ok { color: #7cf7a0; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .leader-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; margin: 6px 0;
+    background: rgba(255,255,255,0.07); border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1); font-size: 15px;
+  }
+  .leader-row .place { font-weight: 800; color: #ffd166; width: 34px; text-align: left; }
+  .leader-row .name { flex: 1; text-align: left; padding-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leader-row .score { font-weight: 800; color: #7cf7a0; }
+  .leader-row .meta { font-size: 11px; opacity: 0.55; margin-left: 8px; }
+  .leader-row.me { border-color: #7cf7a0; background: rgba(124,247,160,0.1); }
+  .empty { opacity: 0.55; font-style: italic; padding: 20px 0; }
 </style>
 </head>
 <body>
@@ -138,11 +172,27 @@
   <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
 </div>
 
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
 <div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
 <div id="combo"></div>
 <div id="caughtMsg"></div>
 
-<div id="overlay" class="overlay">
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authName" placeholder="Имя (видно в таблице)" maxlength="16" autocomplete="off" style="display:none">
+    <input type="email" id="authEmail" placeholder="Email" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (минимум 6 символов)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<div id="mainMenu" class="overlay hidden">
   <div class="card">
     <h1>🏫 Качайся на стуле</h1>
     <p>Ты сидишь на уроке. Учительница пишет на доске — можно качаться.</p>
@@ -154,6 +204,16 @@
     <p class="tip">Отпустил кнопку — стул сам плавно опускается на пол. Когда училка смотрит — замри!</p>
     <br>
     <button id="startBtn">Начать урок</button>
+    <button id="leadersBtn" class="secondary">🏆 Таблица лидеров</button>
+    <button id="logoutBtn" class="secondary">🚪 Выйти из аккаунта</button>
+  </div>
+</div>
+
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
   </div>
 </div>
 
@@ -165,6 +225,7 @@
     <p>Рекорд: <strong id="finalBest">0</strong></p>
     <br>
     <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
   </div>
 </div>
 
@@ -172,137 +233,134 @@
 (() => {
   'use strict';
 
+  // ============================================================
+  //  SUPABASE — УЖЕ ВПИСАНЫ ОБА КЛЮЧА
+  // ============================================================
+  const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
+
+  const sb = {
+    session: null,
+    headers() {
+      const h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+      if (this.session && this.session.access_token) h['Authorization'] = 'Bearer ' + this.session.access_token;
+      return h;
+    },
+    async request(path, opts = {}) {
+      const res = await fetch(SUPABASE_URL + path, {
+        method: opts.method || 'GET',
+        headers: Object.assign(this.headers(), opts.headers || {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!res.ok) {
+        const msg = (data && (data.error_description || data.msg || data.message)) || ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    },
+    async signUp(email, password) {
+      const data = await this.request('/auth/v1/signup', { method: 'POST', body: { email, password } });
+      if (data && data.access_token) { this.session = data; this.saveSession(); }
+      return data;
+    },
+    async signIn(email, password) {
+      const data = await this.request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+      this.session = data; this.saveSession();
+      return data;
+    },
+    async signOut() {
+      try { if (this.session && this.session.access_token) await this.request('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
+      this.session = null; this.clearSession();
+    },
+    saveSession() { try { localStorage.setItem('sbSession', JSON.stringify(this.session)); } catch (e) {} },
+    clearSession() { try { localStorage.removeItem('sbSession'); } catch (e) {} },
+    loadSession() { try { const s = localStorage.getItem('sbSession'); if (s) this.session = JSON.parse(s); } catch (e) {} },
+    currentUser() { return this.session ? this.session.user : null; },
+    async insertScore(row) { return this.request('/rest/v1/scores', { method: 'POST', body: row }); },
+    async getTopScores(limit = 10) { return this.request('/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=' + limit); }
+  };
+  sb.loadSession();
+
+  // ============================================================
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
   let W = 0, H = 0, dpr = 1;
-
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    cvs.width  = Math.floor(W * dpr);
-    cvs.height = Math.floor(H * dpr);
-    cvs.style.width  = W + 'px';
-    cvs.style.height = H + 'px';
+    W = window.innerWidth; H = window.innerHeight;
+    cvs.width = Math.floor(W * dpr); cvs.height = Math.floor(H * dpr);
+    cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resize);
   resize();
 
   const G = {
-    PUSH: 10.5,
-    PULL: 12.0,
-    RETURN_K: 7.5,
-    RETURN_D: 9.0,
-    MAX_TILT: 1.15,    // ~66° — больше наклон
-    CATCH_TOL: 0.18,   // шире зона поимки
-    TOL: 0.09,
-    HOLD: 0.14,
-    TARGET_R: 265,
-    SPAWN_DELAY: 0.28
+    PUSH: 10.5, PULL: 12.0, RETURN_K: 7.5, RETURN_D: 9.0,
+    MAX_TILT: 1.15, CATCH_TOL: 0.18, TOL: 0.09, HOLD: 0.14,
+    TARGET_R: 265, SPAWN_DELAY: 0.28
   };
 
   const state = {
-    running: false,
-    over: false,
-    theta: 0,
-    omega: 0,
-    score: 0,
-    combo: 0,
-    comboTimer: 0,
+    running: false, over: false, theta: 0, omega: 0,
+    score: 0, combo: 0, comboTimer: 0,
     best: +(localStorage.getItem('chairBest') || 0),
-    target: null,
-    spawnDelay: 0.5,
-    t: 0,
-    shake: 0,
-    particles: [],
-    caughtCooldown: 0,
-    caughtFlash: 0,
-    elapsed: 0
+    target: null, spawnDelay: 0.5, t: 0, shake: 0,
+    particles: [], caughtCooldown: 0, caughtFlash: 0, elapsed: 0, playerName: ''
   };
-
-  const teacher = {
-    state: 'away',
-    timer: 3,
-    lookDuration: 1.7,   // смотрит меньше
-    turnTime: 0.75       // дольше предупреждение
-  };
-
+  const teacher = { state: 'away', timer: 3, lookDuration: 1.7, turnTime: 0.75 };
   let inputBack = false, inputLevel = false;
   let lastTeacherState = '';
 
   function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y,     x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x,     y + h, r);
-    ctx.arcTo(x,     y + h, x,     y,     r);
-    ctx.arcTo(x,     y,     x + w, y,     r);
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
-
   let audioCtx = null;
   function beep(freq, dur, type = 'sine', vol = 0.06) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(vol, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
       o.connect(g); g.connect(audioCtx.destination);
       o.start(); o.stop(audioCtx.currentTime + dur);
     } catch (e) {}
   }
-
   function layout() {
-    const px = W / 2;
-    const py = H * 0.88;
+    const px = W / 2, py = H * 0.88;
     const scale = Math.min(W * 0.55, H * 0.55) / 300;
     return { px, py, scale };
   }
-
   function targetScreenPos(angle) {
     const { px, py, scale } = layout();
     const R = G.TARGET_R * scale;
     return { x: px + Math.sin(angle) * R, y: py - Math.cos(angle) * R };
   }
-
   function burst(x, y, n, color) {
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 90 + Math.random() * 260;
-      state.particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 80,
-        life: 1,
-        maxLife: 0.5 + Math.random() * 0.5,
-        size: 2 + Math.random() * 4,
-        color
-      });
+      const a = Math.random() * Math.PI * 2, sp = 90 + Math.random() * 260;
+      state.particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 80, life: 1, maxLife: 0.5 + Math.random()*0.5, size: 2 + Math.random()*4, color });
     }
   }
-
   function updateParticles(dt) {
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
       p.life -= dt / p.maxLife;
       if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      p.vy += 900 * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     }
   }
-
   function drawParticles() {
     for (const p of state.particles) {
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -312,47 +370,28 @@
     const angle = -(0.15 + Math.random() * (maxA - 0.15));
     state.target = { angle, appear: 0, hold: 0 };
   }
-
   function collect() {
     const t = state.target;
-    state.combo++;
-    state.comboTimer = 2.5;
+    state.combo++; state.comboTimer = 2.5;
     const mult = Math.min(state.combo, 5);
-    const gain = 10 * mult;
-    state.score += gain;
-
+    state.score += 10 * mult;
     const pos = targetScreenPos(t.angle);
-    burst(pos.x, pos.y, 22, '#ffd166');
-    burst(pos.x, pos.y, 10, '#ffffff');
+    burst(pos.x, pos.y, 22, '#ffd166'); burst(pos.x, pos.y, 10, '#ffffff');
     state.shake = 7;
-
     beep(520 + mult * 90, 0.16, 'triangle', 0.08);
     if (mult >= 3) beep(880, 0.1, 'sine', 0.05);
-
-    state.target = null;
-    state.spawnDelay = G.SPAWN_DELAY;
+    state.target = null; state.spawnDelay = G.SPAWN_DELAY;
   }
-
   function caught() {
     if (state.caughtCooldown > 0) return;
     state.caughtCooldown = 1.6;
     const lost = state.score;
-    state.score = 0;
-    state.combo = 0;
-    state.theta = 0;
-    state.omega = 0;
-    state.shake = 16;
-    state.caughtFlash = 1;
-    state.target = null;
-    state.spawnDelay = 1.2;
-
+    state.score = 0; state.combo = 0; state.theta = 0; state.omega = 0;
+    state.shake = 16; state.caughtFlash = 1; state.target = null; state.spawnDelay = 1.2;
     const p = layout();
-    burst(p.px, H * 0.2, 30, '#ff4444');
-    burst(p.px, H * 0.2, 15, '#ffd166');
-
+    burst(p.px, H * 0.2, 30, '#ff4444'); burst(p.px, H * 0.2, 15, '#ffd166');
     beep(240, 0.3, 'square', 0.1);
     setTimeout(() => beep(180, 0.5, 'square', 0.09), 100);
-
     const msg = document.getElementById('caughtMsg');
     msg.innerHTML = 'СПАЛИЛА!' + (lost > 0 ? `<small>−${lost} очков</small>` : '');
     msg.classList.add('show');
@@ -360,68 +399,53 @@
   }
 
   function startGame() {
-    state.running = true;
-    state.over = false;
-    state.theta = 0;
-    state.omega = 0;
-    state.score = 0;
-    state.combo = 0;
-    state.comboTimer = 0;
-    state.t = 0;
-    state.elapsed = 0;
-    state.target = null;
-    state.spawnDelay = 0.6;
-    state.particles.length = 0;
-    state.shake = 0;
-    state.caughtCooldown = 0;
-    state.caughtFlash = 0;
+    state.running = true; state.over = false;
+    state.theta = 0; state.omega = 0; state.score = 0; state.combo = 0; state.comboTimer = 0;
+    state.t = 0; state.elapsed = 0; state.target = null; state.spawnDelay = 0.6;
+    state.particles.length = 0; state.shake = 0; state.caughtCooldown = 0; state.caughtFlash = 0;
     inputBack = inputLevel = false;
-
-    teacher.state = 'away';
-    teacher.timer = 3.2;
-
-    document.getElementById('overlay').classList.add('hidden');
+    teacher.state = 'away'; teacher.timer = 3.2;
+    document.getElementById('mainMenu').classList.add('hidden');
+    document.getElementById('leadersScreen').classList.add('hidden');
     document.getElementById('over').classList.add('hidden');
     document.getElementById('caughtMsg').classList.remove('show');
   }
 
-  function gameOver() {
+  async function gameOver() {
     if (state.over) return;
-    state.running = false;
-    state.over = true;
-    state.shake = 18;
-    state.target = null;
-
-    if (state.score > state.best) {
-      state.best = state.score;
-      localStorage.setItem('chairBest', state.best);
-    }
-
+    state.running = false; state.over = true; state.shake = 18; state.target = null;
+    if (state.score > state.best) { state.best = state.score; localStorage.setItem('chairBest', state.best); }
     beep(220, 0.5, 'sawtooth', 0.08);
     setTimeout(() => beep(140, 0.7, 'sawtooth', 0.06), 120);
-
     const p = layout();
     burst(p.px, p.py - 150 * p.scale, 40, '#ff6b6b');
-
     document.getElementById('finalScore').textContent = state.score;
     document.getElementById('finalTime').textContent = state.elapsed.toFixed(1) + 'с';
     document.getElementById('finalBest').textContent = state.best;
     setTimeout(() => document.getElementById('over').classList.remove('hidden'), 700);
+
+    const user = sb.currentUser();
+    if (user && state.score > 0) {
+      try {
+        await sb.insertScore({
+          user_id: user.id,
+          name: (state.playerName || user.email.split('@')[0]).slice(0, 16),
+          score: state.score,
+          time: Math.round(state.elapsed * 10) / 10
+        });
+      } catch (e) { console.warn('Не удалось сохранить результат:', e.message); }
+    }
   }
 
   function updateTeacher(dt) {
     teacher.timer -= dt;
-
     if (teacher.timer <= 0) {
       if (teacher.state === 'away') {
-        teacher.state = 'turning';
-        teacher.timer = teacher.turnTime;
+        teacher.state = 'turning'; teacher.timer = teacher.turnTime;
         beep(440, 0.12, 'square', 0.05);
-        state.target = null;
-        state.spawnDelay = 0.6;
+        state.target = null; state.spawnDelay = 0.6;
       } else if (teacher.state === 'turning') {
-        teacher.state = 'look';
-        teacher.timer = teacher.lookDuration;
+        teacher.state = 'look'; teacher.timer = teacher.lookDuration;
         beep(330, 0.22, 'square', 0.07);
       } else if (teacher.state === 'look') {
         teacher.state = 'away';
@@ -430,11 +454,8 @@
         teacher.timer = awayMin + Math.random() * (awayMax - awayMin);
       }
     }
-
     if (teacher.state === 'look' && state.running && !state.over) {
-      if (Math.abs(state.theta) > G.CATCH_TOL) {
-        caught();
-      }
+      if (Math.abs(state.theta) > G.CATCH_TOL) caught();
     }
   }
 
@@ -442,46 +463,28 @@
     updateParticles(dt);
     if (state.caughtFlash > 0) state.caughtFlash = Math.max(0, state.caughtFlash - dt * 2.2);
     if (state.caughtCooldown > 0) state.caughtCooldown = Math.max(0, state.caughtCooldown - dt);
-
-    if (state.shake > 0.1) state.shake *= Math.pow(0.001, dt);
-    else state.shake = 0;
+    if (state.shake > 0.1) state.shake *= Math.pow(0.001, dt); else state.shake = 0;
 
     if (state.over) {
-      state.omega -= 14 * dt;
-      state.theta += state.omega * dt;
+      state.omega -= 14 * dt; state.theta += state.omega * dt;
       if (state.theta < -Math.PI / 2) { state.theta = -Math.PI / 2; state.omega = 0; }
       return;
     }
-
     if (!state.running) return;
 
-    state.t += dt;
-    state.elapsed += dt;
+    state.t += dt; state.elapsed += dt;
     updateTeacher(dt);
 
-    if (inputBack && !inputLevel) {
-      state.omega -= G.PUSH * dt;
-    } else if (inputLevel && !inputBack) {
-      state.omega += G.PULL * dt;
-    } else if (!inputBack && !inputLevel) {
-      state.omega += (-G.RETURN_K * state.theta - G.RETURN_D * state.omega) * dt;
-    } else {
-      state.omega += -G.RETURN_D * state.omega * dt;
-    }
+    if (inputBack && !inputLevel) state.omega -= G.PUSH * dt;
+    else if (inputLevel && !inputBack) state.omega += G.PULL * dt;
+    else if (!inputBack && !inputLevel) state.omega += (-G.RETURN_K * state.theta - G.RETURN_D * state.omega) * dt;
+    else state.omega += -G.RETURN_D * state.omega * dt;
 
     state.omega *= Math.pow(0.6, dt);
     state.theta += state.omega * dt;
 
-    if (state.theta > 0) {
-      state.theta = 0;
-      if (state.omega > 0) state.omega = 0;
-    }
-
-    if (state.theta < -G.MAX_TILT) {
-      state.theta = -G.MAX_TILT;
-      gameOver();
-      return;
-    }
+    if (state.theta > 0) { state.theta = 0; if (state.omega > 0) state.omega = 0; }
+    if (state.theta < -G.MAX_TILT) { state.theta = -G.MAX_TILT; gameOver(); return; }
 
     if (state.comboTimer > 0) {
       state.comboTimer -= dt;
@@ -498,50 +501,37 @@
       if (Math.abs(state.theta - t.angle) < tol) {
         t.hold += dt;
         if (t.hold >= G.HOLD) collect();
-      } else {
-        t.hold = Math.max(0, t.hold - dt * 3);
-      }
+      } else t.hold = Math.max(0, t.hold - dt * 3);
     }
   }
 
+  // ============================================================
+  //  Отрисовка
+  // ============================================================
   function drawClassroom() {
     const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.72);
-    wallGrad.addColorStop(0, '#e8dcc0');
-    wallGrad.addColorStop(1, '#c8b898');
-    ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, 0, W, H * 0.72);
+    wallGrad.addColorStop(0, '#e8dcc0'); wallGrad.addColorStop(1, '#c8b898');
+    ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, W, H * 0.72);
 
     const floorY = H * 0.72;
     const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
-    floorGrad.addColorStop(0, '#a47a4a');
-    floorGrad.addColorStop(1, '#6a4a30');
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, floorY, W, H - floorY);
+    floorGrad.addColorStop(0, '#a47a4a'); floorGrad.addColorStop(1, '#6a4a30');
+    ctx.fillStyle = floorGrad; ctx.fillRect(0, floorY, W, H - floorY);
 
-    ctx.strokeStyle = 'rgba(0,0,0,0.15)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1;
     for (let y = floorY + 20; y < H; y += 28) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
 
     const bbW = Math.min(W * 0.72, 820);
-    const bbX = (W - bbW) / 2;
-    const bbY = H * 0.05;
-    const bbH = H * 0.28;
+    const bbX = (W - bbW) / 2, bbY = H * 0.05, bbH = H * 0.28;
 
-    ctx.fillStyle = '#6b4a2a';
-    ctx.fillRect(bbX - 12, bbY - 12, bbW + 24, bbH + 24);
-    ctx.fillStyle = '#8a6a3a';
-    ctx.fillRect(bbX - 6, bbY - 6, bbW + 12, bbH + 12);
+    ctx.fillStyle = '#6b4a2a'; ctx.fillRect(bbX - 12, bbY - 12, bbW + 24, bbH + 24);
+    ctx.fillStyle = '#8a6a3a'; ctx.fillRect(bbX - 6, bbY - 6, bbW + 12, bbH + 12);
 
     const bbGrad = ctx.createLinearGradient(0, bbY, 0, bbY + bbH);
-    bbGrad.addColorStop(0, '#2a4a35');
-    bbGrad.addColorStop(1, '#1a3a25');
-    ctx.fillStyle = bbGrad;
-    ctx.fillRect(bbX, bbY, bbW, bbH);
+    bbGrad.addColorStop(0, '#2a4a35'); bbGrad.addColorStop(1, '#1a3a25');
+    ctx.fillStyle = bbGrad; ctx.fillRect(bbX, bbY, bbW, bbH);
 
     ctx.save();
     ctx.textAlign = 'center';
@@ -567,23 +557,16 @@
     const winX = bbX + bbW + 30;
     const winW = Math.min(W - winX - 20, 180);
     if (winW > 70) {
-      const winY = bbY;
-      const winH = bbH * 0.85;
+      const winY = bbY, winH = bbH * 0.85;
       const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
-      skyGrad.addColorStop(0, '#87ceeb');
-      skyGrad.addColorStop(1, '#4a8ac4');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(winX, winY, winW, winH);
-
-      ctx.strokeStyle = '#6b4a2a';
-      ctx.lineWidth = 6;
+      skyGrad.addColorStop(0, '#87ceeb'); skyGrad.addColorStop(1, '#4a8ac4');
+      ctx.fillStyle = skyGrad; ctx.fillRect(winX, winY, winW, winH);
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 6;
       ctx.strokeRect(winX, winY, winW, winH);
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(winX + winW / 2, winY);
-      ctx.lineTo(winX + winW / 2, winY + winH);
-      ctx.moveTo(winX, winY + winH / 2);
-      ctx.lineTo(winX + winW, winY + winH / 2);
+      ctx.moveTo(winX + winW / 2, winY); ctx.lineTo(winX + winW / 2, winY + winH);
+      ctx.moveTo(winX, winY + winH / 2); ctx.lineTo(winX + winW, winY + winH / 2);
       ctx.stroke();
 
       ctx.fillStyle = 'rgba(200, 60, 60, 0.45)';
@@ -592,8 +575,7 @@
       ctx.quadraticCurveTo(winX - 8, winY + winH / 2, winX, winY + winH);
       ctx.lineTo(winX - 26, winY + winH);
       ctx.quadraticCurveTo(winX - 34, winY + winH / 2, winX - 26, winY);
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
     }
 
     drawDeskRow(floorY, 0.55, 0.45);
@@ -603,16 +585,13 @@
   function drawDeskRow(baseY, sc, alpha) {
     const numDesks = Math.max(2, Math.floor(W / 320));
     const spacing = W / numDesks;
-    const deskW = 180 * sc;
-    const deskH = 70 * sc;
-
+    const deskW = 180 * sc, deskH = 70 * sc;
     ctx.globalAlpha = alpha;
     for (let i = 0; i < numDesks; i++) {
       const x = spacing * i + spacing / 2 - deskW / 2;
       const y = baseY;
       ctx.fillStyle = '#4a3520';
-      roundRect(x, y - deskH * 0.6, deskW, deskH * 0.22, 4);
-      ctx.fill();
+      roundRect(x, y - deskH * 0.6, deskW, deskH * 0.22, 4); ctx.fill();
       ctx.fillStyle = '#3a2815';
       ctx.fillRect(x + deskW * 0.08, y - deskH * 0.42, deskW * 0.1, deskH * 0.42);
       ctx.fillRect(x + deskW * 0.82, y - deskH * 0.42, deskW * 0.1, deskH * 0.42);
@@ -621,13 +600,9 @@
   }
 
   function drawTeacher() {
-    const x = W / 2;
-    const y = H * 0.20;
+    const x = W / 2, y = H * 0.20;
     const sc = Math.min(W, H) / 700;
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(sc, sc);
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
 
     const lookingAtClass = teacher.state === 'look';
     const turning = teacher.state === 'turning';
@@ -638,9 +613,7 @@
       glow.addColorStop(0, `rgba(255, 80, 80, ${pulse * 0.5})`);
       glow.addColorStop(1, 'rgba(255, 80, 80, 0)');
       ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 180, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 180, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.fillStyle = '#6a4a7a';
@@ -648,124 +621,59 @@
     ctx.moveTo(-95, 130);
     ctx.quadraticCurveTo(-85, 40, 0, 35);
     ctx.quadraticCurveTo(85, 40, 95, 130);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.moveTo(-18, 45);
-    ctx.lineTo(0, 62);
-    ctx.lineTo(18, 45);
-    ctx.lineTo(10, 40);
-    ctx.lineTo(0, 52);
-    ctx.lineTo(-10, 40);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-18, 45); ctx.lineTo(0, 62); ctx.lineTo(18, 45);
+    ctx.lineTo(10, 40); ctx.lineTo(0, 52); ctx.lineTo(-10, 40);
+    ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = '#f2c49b';
     ctx.fillRect(-14, 20, 28, 30);
 
     if (lookingAtClass) {
       ctx.fillStyle = '#f2c49b';
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = '#4a3520';
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, Math.PI * 1.02, Math.PI * 2.02);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, Math.PI * 0.95, Math.PI * 1.05);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, Math.PI * 1.95, Math.PI * 2.05);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 58, Math.PI * 1.02, Math.PI * 2.02); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 58, Math.PI * 0.95, Math.PI * 1.05); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 58, Math.PI * 1.95, Math.PI * 2.05); ctx.fill();
 
-      ctx.strokeStyle = '#222';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(-20, -6, 16, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(20, -6, 16, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-4, -6);
-      ctx.lineTo(4, -6);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-36, -6);
-      ctx.lineTo(-52, -10);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(36, -6);
-      ctx.lineTo(52, -10);
-      ctx.stroke();
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(-20, -6, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(20, -6, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-36, -6); ctx.lineTo(-52, -10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36, -6); ctx.lineTo(52, -10); ctx.stroke();
 
       ctx.fillStyle = '#1a1a1a';
-      ctx.beginPath();
-      ctx.arc(-20, -6, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(20, -6, 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(-20, -6, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20, -6, 6, 0, Math.PI * 2); ctx.fill();
 
-      ctx.strokeStyle = '#4a3520';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(-36, -26);
-      ctx.lineTo(-10, -18);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(36, -26);
-      ctx.lineTo(10, -18);
-      ctx.stroke();
+      ctx.strokeStyle = '#4a3520'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-36, -26); ctx.lineTo(-10, -18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(36, -26); ctx.lineTo(10, -18); ctx.stroke();
 
-      ctx.strokeStyle = '#a04030';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-16, 26);
-      ctx.lineTo(16, 26);
-      ctx.stroke();
+      ctx.strokeStyle = '#a04030'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-16, 26); ctx.lineTo(16, 26); ctx.stroke();
 
-      ctx.strokeStyle = '#5a4020';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(70, 80);
-      ctx.lineTo(140, -10);
-      ctx.stroke();
+      ctx.strokeStyle = '#5a4020'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(70, 80); ctx.lineTo(140, -10); ctx.stroke();
     } else {
       ctx.fillStyle = '#4a3520';
-      ctx.beginPath();
-      ctx.arc(0, 0, 58, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, -52, 22, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -52, 22, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#3a2815';
-      ctx.beginPath();
-      ctx.arc(0, -52, 14, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -52, 14, 0, Math.PI * 2); ctx.fill();
 
-      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-30, -30);
-      ctx.quadraticCurveTo(0, -8, 30, -30);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-32, 10);
-      ctx.quadraticCurveTo(0, 26, 32, 10);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-30, -30); ctx.quadraticCurveTo(0, -8, 30, -30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-32, 10); ctx.quadraticCurveTo(0, 26, 32, 10); ctx.stroke();
 
-      ctx.strokeStyle = '#5a4020';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(70, 80);
-      ctx.lineTo(110, -50);
-      ctx.stroke();
+      ctx.strokeStyle = '#5a4020'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(70, 80); ctx.lineTo(110, -50); ctx.stroke();
     }
 
     if (turning) {
@@ -774,20 +682,14 @@
       const bounce = Math.sin(state.t * 20) * 6;
       ctx.translate(0, bounce);
       ctx.fillStyle = '#ffd166';
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, 30, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#000';
       ctx.font = 'bold 44px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('!', 0, 2);
       ctx.restore();
     }
-
     ctx.restore();
   }
 
@@ -795,16 +697,14 @@
     const R = G.TARGET_R * L.scale;
     ctx.save();
     ctx.strokeStyle = 'rgba(120, 90, 50, 0.25)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 10]);
+    ctx.lineWidth = 2; ctx.setLineDash([8, 10]);
     ctx.beginPath();
     ctx.arc(L.px, L.py, R, -Math.PI / 2 - G.MAX_TILT, -Math.PI / 2);
     ctx.stroke();
 
     if (teacher.state === 'look') {
       ctx.strokeStyle = 'rgba(80, 220, 120, 0.55)';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([]);
+      ctx.lineWidth = 3; ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(L.px, L.py, R, -Math.PI / 2 - G.CATCH_TOL, -Math.PI / 2);
       ctx.stroke();
@@ -825,18 +725,13 @@
     ctx.save();
     ctx.globalAlpha = 0.35 * t.appear;
     ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.arc(x, y, r * 2.3, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * 2.3, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalAlpha = t.appear;
     const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, '#fffbe6');
-    grad.addColorStop(1, '#f5a623');
+    grad.addColorStop(0, '#fffbe6'); grad.addColorStop(1, '#f5a623');
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#fff';
     ctx.beginPath();
@@ -847,14 +742,11 @@
       const sy = y + Math.sin(ang) * rr;
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
     }
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
 
     if (t.hold > 0.005) {
       const prog = Math.min(1, t.hold / G.HOLD);
-      ctx.strokeStyle = '#7cf7a0';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#7cf7a0'; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(x, y, r * 1.55, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
       ctx.stroke();
@@ -867,145 +759,78 @@
     ctx.translate(L.px, L.py);
     ctx.rotate(state.theta);
     ctx.scale(L.scale, L.scale);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(110, 120, 140, 0.65)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-30, -100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(30, -100); ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(110, 120, 140, 0.65)';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(-28, 0); ctx.lineTo(-30, -100);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(28, 0); ctx.lineTo(30, -100);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#7a8696';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(-44, 0); ctx.lineTo(-40, -100);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(44, 0); ctx.lineTo(40, -100);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(-42, -20);
-    ctx.lineTo(42, -20);
-    ctx.stroke();
+    ctx.strokeStyle = '#7a8696'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(-40, -100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(44, 0); ctx.lineTo(40, -100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-42, -20); ctx.lineTo(42, -20); ctx.stroke();
 
     ctx.fillStyle = '#d4a574';
-    roundRect(-56, -114, 112, 16, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#a07040';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    roundRect(-56, -114, 112, 16, 4); ctx.fill();
+    ctx.strokeStyle = '#a07040'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.beginPath();
-    ctx.moveTo(-52, -110);
-    ctx.lineTo(52, -110);
-    ctx.lineTo(50, -106);
-    ctx.lineTo(-50, -106);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-52, -110); ctx.lineTo(52, -110); ctx.lineTo(50, -106); ctx.lineTo(-50, -106);
+    ctx.closePath(); ctx.fill();
 
-    ctx.strokeStyle = '#7a8696';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(-42, -100);
-    ctx.lineTo(-46, -238);
-    ctx.stroke();
+    ctx.strokeStyle = '#7a8696'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(-42, -100); ctx.lineTo(-46, -238); ctx.stroke();
 
     ctx.fillStyle = '#d4a574';
     ctx.beginPath();
     ctx.moveTo(-46, -230);
     ctx.quadraticCurveTo(0, -252, 46, -230);
-    ctx.lineTo(48, -170);
-    ctx.lineTo(-48, -170);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#a07040';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.lineTo(48, -170); ctx.lineTo(-48, -170);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#a07040'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.beginPath();
     ctx.moveTo(-46, -226);
     ctx.quadraticCurveTo(0, -248, 46, -226);
     ctx.lineTo(46, -220);
     ctx.quadraticCurveTo(0, -242, -46, -220);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
 
-    ctx.strokeStyle = '#2d3e5e';
-    ctx.lineWidth = 22;
-    ctx.beginPath();
-    ctx.moveTo(0, -118);
-    ctx.lineTo(55, -112);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(55, -112);
-    ctx.lineTo(60, -50);
-    ctx.stroke();
+    ctx.strokeStyle = '#2d3e5e'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(55, -112); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(55, -112); ctx.lineTo(60, -50); ctx.stroke();
     ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.ellipse(62, -48, 15, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(50, -52, 24, 3);
+    ctx.beginPath(); ctx.ellipse(62, -48, 15, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(50, -52, 24, 3);
 
-    ctx.strokeStyle = '#4a90d9';
-    ctx.lineWidth = 30;
-    ctx.beginPath();
-    ctx.moveTo(-2, -120);
-    ctx.lineTo(-8, -200);
-    ctx.stroke();
+    ctx.strokeStyle = '#4a90d9'; ctx.lineWidth = 30;
+    ctx.beginPath(); ctx.moveTo(-2, -120); ctx.lineTo(-8, -200); ctx.stroke();
 
-    ctx.strokeStyle = '#3f7fc4';
-    ctx.lineWidth = 16;
-    ctx.beginPath();
-    ctx.moveTo(-5, -195);
-    ctx.lineTo(25, -155);
-    ctx.stroke();
+    ctx.strokeStyle = '#3f7fc4'; ctx.lineWidth = 16;
+    ctx.beginPath(); ctx.moveTo(-5, -195); ctx.lineTo(25, -155); ctx.stroke();
     ctx.fillStyle = '#f2c49b';
-    ctx.beginPath();
-    ctx.arc(28, -152, 9, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(28, -152, 9, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#f2c49b';
-    ctx.beginPath();
-    ctx.arc(-10, -232, 28, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(-10, -232, 28, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = '#3a2a1a';
-    ctx.beginPath();
-    ctx.arc(-10, -232, 28, Math.PI * 1.05, Math.PI * 2.05);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(-10, -232, 28, Math.PI * 1.05, Math.PI * 2.05); ctx.fill();
 
     const worried = Math.abs(state.theta) > G.MAX_TILT * 0.6;
     ctx.fillStyle = '#1a1a1a';
-    ctx.beginPath();
-    ctx.arc(2, -234, worried ? 4 : 3.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(2, -234, worried ? 4 : 3.2, 0, Math.PI * 2); ctx.fill();
 
-    ctx.strokeStyle = '#3a2a1a';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2.5;
     ctx.beginPath();
-    if (worried) {
-      ctx.moveTo(-4, -244);
-      ctx.lineTo(10, -248);
-    } else {
-      ctx.moveTo(-4, -246);
-      ctx.lineTo(10, -248);
-    }
+    if (worried) { ctx.moveTo(-4, -244); ctx.lineTo(10, -248); }
+    else { ctx.moveTo(-4, -246); ctx.lineTo(10, -248); }
     ctx.stroke();
 
     if (worried) {
       ctx.fillStyle = '#4a2a1a';
-      ctx.beginPath();
-      ctx.ellipse(8, -222, 4, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -222, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
     }
-
     ctx.restore();
   }
 
@@ -1017,19 +842,15 @@
     let catchAlpha = 0;
     if (teacher.state === 'look' && state.running && !state.over) {
       const catchRatio = Math.abs(state.theta) / G.CATCH_TOL;
-      if (catchRatio > 0.45) {
-        catchAlpha = Math.min(1, (catchRatio - 0.45) / 0.55) * 0.4;
-      }
+      if (catchRatio > 0.45) catchAlpha = Math.min(1, (catchRatio - 0.45) / 0.55) * 0.4;
     }
-
     const alpha = Math.max(fallAlpha, catchAlpha);
     if (alpha <= 0.01) return;
 
     const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7);
     g.addColorStop(0, 'rgba(255,60,60,0)');
     g.addColorStop(1, `rgba(255,50,50,${alpha})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   function drawCaughtFlash() {
@@ -1037,8 +858,7 @@
     const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.75);
     g.addColorStop(0, 'rgba(255,80,80,0)');
     g.addColorStop(1, `rgba(255,40,40,${state.caughtFlash * 0.75})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   function draw() {
@@ -1048,24 +868,22 @@
       sx = (Math.random() - 0.5) * state.shake;
       sy = (Math.random() - 0.5) * state.shake;
     }
-
     ctx.clearRect(0, 0, W, H);
-    ctx.save();
-    ctx.translate(sx, sy);
-
+    ctx.save(); ctx.translate(sx, sy);
     drawClassroom();
     drawTeacher();
     drawArc(L);
     drawTarget(L);
     drawChair(L);
-
     ctx.restore();
-
     drawParticles();
     drawDanger();
     drawCaughtFlash();
   }
 
+  // ============================================================
+  //  HUD
+  // ============================================================
   const scoreEl = document.getElementById('score');
   const bestEl  = document.getElementById('best');
   const timerEl = document.getElementById('timer');
@@ -1079,19 +897,14 @@
     if (state.best  !== lastBest)  { bestEl.textContent  = state.best;  lastBest  = state.best;  }
 
     const tShown = Math.round(state.elapsed * 10) / 10;
-    if (tShown !== lastTime) {
-      timerEl.textContent = tShown.toFixed(1) + 'с';
-      lastTime = tShown;
-    }
+    if (tShown !== lastTime) { timerEl.textContent = tShown.toFixed(1) + 'с'; lastTime = tShown; }
 
     if (state.combo !== lastCombo) {
       lastCombo = state.combo;
       if (state.combo > 1) {
         comboEl.textContent = '×' + Math.min(state.combo, 5) + ' КОМБО';
         comboEl.classList.add('show');
-      } else {
-        comboEl.classList.remove('show');
-      }
+      } else comboEl.classList.remove('show');
     }
 
     if (teacher.state !== lastTeacherState) {
@@ -1104,6 +917,9 @@
     }
   }
 
+  // ============================================================
+  //  Игровой цикл
+  // ============================================================
   let last = performance.now();
   function loop(now) {
     let dt = (now - last) / 1000;
@@ -1116,14 +932,16 @@
   }
   requestAnimationFrame(loop);
 
+  // ============================================================
+  //  Ввод
+  // ============================================================
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft'  || e.code === 'KeyA') { inputBack  = true; e.preventDefault(); }
     if (e.code === 'ArrowRight' || e.code === 'KeyD') { inputLevel = true; e.preventDefault(); }
     if (e.code === 'Space' || e.code === 'Enter') {
-      if (!state.running) startGame();
+      if (!state.running && !document.getElementById('mainMenu').classList.contains('hidden')) startGame();
     }
   });
-
   window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowLeft'  || e.code === 'KeyA') inputBack  = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') inputLevel = false;
@@ -1143,16 +961,178 @@
     for (const isLeft of pointers.values()) {
       if (isLeft) b = true; else l = true;
     }
-    inputBack = b;
-    inputLevel = l;
+    inputBack = b; inputLevel = l;
   }
   cvs.addEventListener('pointerup', releasePointer);
   cvs.addEventListener('pointercancel', releasePointer);
 
-  document.getElementById('startBtn').addEventListener('click', startGame);
-  document.getElementById('retryBtn').addEventListener('click', startGame);
+  // ============================================================
+  //  Авторизация UI
+  // ============================================================
+  const authScreen    = document.getElementById('authScreen');
+  const authName      = document.getElementById('authName');
+  const authEmail     = document.getElementById('authEmail');
+  const authPassword  = document.getElementById('authPassword');
+  const authMsg       = document.getElementById('authMsg');
+  const authSubmit    = document.getElementById('authSubmit');
+  const tabLogin      = document.getElementById('tabLogin');
+  const tabRegister   = document.getElementById('tabRegister');
+  const mainMenu      = document.getElementById('mainMenu');
+  const leadersScreen = document.getElementById('leadersScreen');
+  const overScreen    = document.getElementById('over');
+  const userNameEl    = document.getElementById('userName');
+  const userBadge     = document.getElementById('userBadge');
 
+  let authMode = 'login';
+
+  tabLogin.addEventListener('click', () => {
+    authMode = 'login';
+    tabLogin.classList.add('active');
+    tabRegister.classList.remove('active');
+    authName.style.display = 'none';
+    authSubmit.textContent = 'Войти';
+    authMsg.textContent = '';
+    authMsg.className = 'auth-error';
+  });
+  tabRegister.addEventListener('click', () => {
+    authMode = 'register';
+    tabRegister.classList.add('active');
+    tabLogin.classList.remove('active');
+    authName.style.display = 'block';
+    authSubmit.textContent = 'Зарегистрироваться';
+    authMsg.textContent = '';
+    authMsg.className = 'auth-error';
+  });
+
+  function setAuthMsg(text, ok = false) {
+    authMsg.textContent = text;
+    authMsg.className = ok ? 'auth-ok' : 'auth-error';
+  }
+
+  authSubmit.addEventListener('click', async () => {
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if (!email || !password) { setAuthMsg('Введите email и пароль'); return; }
+    if (password.length < 6) { setAuthMsg('Пароль слишком короткий (мин. 6)'); return; }
+
+    authSubmit.disabled = true;
+    setAuthMsg('Подождите...', true);
+
+    try {
+      if (authMode === 'login') {
+        await sb.signIn(email, password);
+      } else {
+        const data = await sb.signUp(email, password);
+        if (!data.access_token) {
+          setAuthMsg('Проверь почту — нужно подтвердить email', true);
+          authSubmit.disabled = false;
+          return;
+        }
+      }
+      onAuthSuccess();
+    } catch (e) {
+      setAuthMsg(e.message || 'Ошибка');
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+
+  function onAuthSuccess() {
+    const user = sb.currentUser();
+    if (!user) return;
+    const savedName = localStorage.getItem('chairName_' + user.id);
+    state.playerName = savedName || (authName.value.trim() || user.email.split('@')[0]);
+    if (authMode === 'register' && authName.value.trim()) {
+      localStorage.setItem('chairName_' + user.id, state.playerName);
+    }
+
+    userNameEl.textContent = state.playerName;
+    userBadge.style.display = 'block';
+
+    authScreen.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+  }
+
+  // ============================================================
+  //  Кнопки меню
+  // ============================================================
+  document.getElementById('startBtn').addEventListener('click', startGame);
+
+  document.getElementById('leadersBtn').addEventListener('click', async () => {
+    mainMenu.classList.add('hidden');
+    leadersScreen.classList.remove('hidden');
+    const list = document.getElementById('leadersList');
+    list.innerHTML = '<div class="empty">Загрузка...</div>';
+    try {
+      const rows = await sb.getTopScores(10);
+      renderLeaders(rows || []);
+    } catch (e) {
+      list.innerHTML = '<div class="empty">Ошибка: ' + e.message + '</div>';
+    }
+  });
+
+  document.getElementById('leadersBackBtn').addEventListener('click', () => {
+    leadersScreen.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await sb.signOut();
+    userBadge.style.display = 'none';
+    mainMenu.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+    authEmail.value = '';
+    authPassword.value = '';
+    authMsg.textContent = '';
+  });
+
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    overScreen.classList.add('hidden');
+    startGame();
+  });
+
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    overScreen.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+  });
+
+  function renderLeaders(rows) {
+    const box = document.getElementById('leadersList');
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">Пока никто не играл.<br>Стань первым!</div>';
+      return;
+    }
+    const me = sb.currentUser();
+    box.innerHTML = '';
+    rows.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'leader-row' + (me && r.user_id === me.id ? ' me' : '');
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+      const d = r.created_at ? new Date(r.created_at) : null;
+      const dateStr = d ? d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '';
+      row.innerHTML =
+        `<span class="place">${medal}</span>` +
+        `<span class="name">${escapeHtml(r.name || 'Игрок')}</span>` +
+        `<span class="score">${r.score}</span>` +
+        `<span class="meta">${(r.time ?? 0).toFixed(1)}с ${dateStr}</span>`;
+      box.appendChild(row);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ============================================================
+  //  Старт
+  // ============================================================
   bestEl.textContent = state.best;
+
+  if (sb.currentUser()) {
+    onAuthSuccess();
+  }
 })();
 </script>
 </body>
