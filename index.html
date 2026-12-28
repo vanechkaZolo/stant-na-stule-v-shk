@@ -232,24 +232,12 @@
 (() => {
   'use strict';
 
-  // ============================================================
-  //  SUPABASE
-  // ============================================================
   const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
 
-  // Логин превращаем в технический email для Supabase
-  function loginToEmail(login) {
-    const clean = login.trim().toLowerCase().replace(/[^a-z0-9а-яё_\-\.]/gi, '');
-    return clean + '@chairgame.local';
-  }
-
   const sb = {
-    session: null,
     headers() {
-      const h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
-      if (this.session && this.session.access_token) h['Authorization'] = 'Bearer ' + this.session.access_token;
-      return h;
+      return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
     },
     async request(path, opts = {}) {
       const res = await fetch(SUPABASE_URL + path, {
@@ -266,31 +254,24 @@
       }
       return data;
     },
-    async signUp(email, password) {
-      const data = await this.request('/auth/v1/signup', { method: 'POST', body: { email, password } });
-      if (data && data.access_token) { this.session = data; this.saveSession(); }
-      return data;
+    async findUser(login) {
+      const rows = await this.request('/rest/v1/users?login=eq.' + encodeURIComponent(login) + '&select=*');
+      return rows && rows.length ? rows[0] : null;
     },
-    async signIn(email, password) {
-      const data = await this.request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
-      this.session = data; this.saveSession();
-      return data;
+    async createUser(login, password) {
+      return this.request('/rest/v1/users', {
+        method: 'POST',
+        body: { login, password }
+      });
     },
-    async signOut() {
-      try { if (this.session && this.session.access_token) await this.request('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
-      this.session = null; this.clearSession();
+    async insertScore(row) {
+      return this.request('/rest/v1/scores', { method: 'POST', body: row });
     },
-    saveSession() { try { localStorage.setItem('sbSession', JSON.stringify(this.session)); } catch (e) {} },
-    clearSession() { try { localStorage.removeItem('sbSession'); } catch (e) {} },
-    loadSession() { try { const s = localStorage.getItem('sbSession'); if (s) this.session = JSON.parse(s); } catch (e) {} },
-    currentUser() { return this.session ? this.session.user : null; },
-    async insertScore(row) { return this.request('/rest/v1/scores', { method: 'POST', body: row }); },
-    async getTopScores(limit = 10) { return this.request('/rest/v1/scores?select=name,score,time,created_at,user_id&order=score.desc&limit=' + limit); }
+    async getTopScores(limit = 10) {
+      return this.request('/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=' + limit);
+    }
   };
-  sb.loadSession();
 
-  // ============================================================
-  //  Игра
   // ============================================================
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
@@ -316,7 +297,8 @@
     score: 0, combo: 0, comboTimer: 0,
     best: +(localStorage.getItem('chairBest') || 0),
     target: null, spawnDelay: 0.5, t: 0, shake: 0,
-    particles: [], caughtCooldown: 0, caughtFlash: 0, elapsed: 0, playerName: ''
+    particles: [], caughtCooldown: 0, caughtFlash: 0, elapsed: 0,
+    playerName: ''
   };
   const teacher = { state: 'away', timer: 3, lookDuration: 1.7, turnTime: 0.75 };
   let inputBack = false, inputLevel = false;
@@ -432,12 +414,10 @@
     document.getElementById('finalBest').textContent = state.best;
     setTimeout(() => document.getElementById('over').classList.remove('hidden'), 700);
 
-    const user = sb.currentUser();
-    if (user && state.score > 0) {
+    if (state.playerName && state.score > 0) {
       try {
         await sb.insertScore({
-          user_id: user.id,
-          name: (state.playerName || 'Игрок').slice(0, 16),
+          name: state.playerName.slice(0, 16),
           score: state.score,
           time: Math.round(state.elapsed * 10) / 10
         });
@@ -986,7 +966,7 @@
   cvs.addEventListener('pointercancel', releasePointer);
 
   // ============================================================
-  //  Авторизация по логину и паролю (без email)
+  //  Авторизация (таблица users, без почты)
   // ============================================================
   const authScreen    = document.getElementById('authScreen');
   const authLogin     = document.getElementById('authLogin');
@@ -1031,22 +1011,22 @@
     if (login.length < 2) { setAuthMsg('Введи логин (мин. 2 символа)'); return; }
     if (password.length < 6) { setAuthMsg('Пароль слишком короткий (мин. 6)'); return; }
 
-    const email = loginToEmail(login);
     authSubmit.disabled = true;
     setAuthMsg('Подождите...', true);
 
     try {
-      if (authMode === 'login') {
-        await sb.signIn(email, password);
+      if (authMode === 'register') {
+        const existing = await sb.findUser(login);
+        if (existing) throw new Error('Такой логин уже занят');
+        await sb.createUser(login, password);
       } else {
-        const data = await sb.signUp(email, password);
-        if (!data || !data.access_token) {
-          // если сессия не пришла (включено подтверждение) — пробуем войти
-          await sb.signIn(email, password);
-        }
+        const user = await sb.findUser(login);
+        if (!user) throw new Error('Игрок с таким логином не найден');
+        if (user.password !== password) throw new Error('Неверный пароль');
       }
+
       state.playerName = login.slice(0, 16);
-      localStorage.setItem('chairName_' + sb.currentUser().id, state.playerName);
+      localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
       onAuthSuccess();
     } catch (e) {
       setAuthMsg(e.message || 'Ошибка');
@@ -1060,14 +1040,8 @@
   });
 
   function onAuthSuccess() {
-    const user = sb.currentUser();
-    if (!user) return;
-    if (!state.playerName) {
-      state.playerName = localStorage.getItem('chairName_' + user.id) || 'Игрок';
-    }
     userNameEl.textContent = state.playerName;
     userBadge.style.display = 'block';
-
     authScreen.classList.add('hidden');
     mainMenu.classList.remove('hidden');
   }
@@ -1095,15 +1069,15 @@
     mainMenu.classList.remove('hidden');
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await sb.signOut();
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('chairUser');
+    state.playerName = '';
     userBadge.style.display = 'none';
     mainMenu.classList.add('hidden');
     authScreen.classList.remove('hidden');
     authLogin.value = '';
     authPassword.value = '';
     authMsg.textContent = '';
-    state.playerName = '';
   });
 
   document.getElementById('retryBtn').addEventListener('click', () => {
@@ -1122,11 +1096,10 @@
       box.innerHTML = '<div class="empty">Пока никто не играл.<br>Стань первым!</div>';
       return;
     }
-    const me = sb.currentUser();
     box.innerHTML = '';
     rows.forEach((r, i) => {
       const row = document.createElement('div');
-      row.className = 'leader-row' + (me && r.user_id === me.id ? ' me' : '');
+      row.className = 'leader-row' + (r.name === state.playerName ? ' me' : '');
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
       const d = r.created_at ? new Date(r.created_at) : null;
       const dateStr = d ? d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '';
@@ -1150,14 +1123,13 @@
   // ============================================================
   bestEl.textContent = state.best;
 
-  if (sb.currentUser()) {
-    const uid = sb.currentUser().id;
-    const savedName = localStorage.getItem('chairName_' + uid);
-    if (savedName) {
-      state.playerName = savedName;
+  try {
+    const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
+    if (saved && saved.login) {
+      state.playerName = saved.login;
       onAuthSuccess();
     }
-  }
+  } catch (e) {}
 })();
 </script>
 </body>
