@@ -110,7 +110,7 @@
     background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
     border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600;
   }
-  input[type="text"], input[type="email"], input[type="password"] {
+  input[type="text"] {
     width: 100%; padding: 14px 16px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.25);
     background: rgba(0,0,0,0.35); color: #fff;
@@ -136,16 +136,6 @@
   }
   button.secondary:hover { background: rgba(255,255,255,0.2); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .auth-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-  .auth-tabs button {
-    flex: 1; margin: 0; padding: 10px; font-size: 14px;
-    background: rgba(255,255,255,0.08); color: #fff; box-shadow: none;
-    border: 1px solid rgba(255,255,255,0.15);
-  }
-  .auth-tabs button.active {
-    background: linear-gradient(135deg, #ffb347, #ff7e5f);
-    color: #2a1a08; border-color: transparent;
-  }
   .auth-error { color: #ff8080; font-size: 13px; min-height: 18px; margin-top: 8px; }
   .auth-ok { color: #7cf7a0; font-size: 13px; min-height: 18px; margin-top: 8px; }
   .leader-row {
@@ -180,15 +170,10 @@
 <div id="authScreen" class="overlay">
   <div class="card">
     <h1>🏫 Вход в класс</h1>
-    <div class="auth-tabs">
-      <button id="tabLogin" class="active">Вход</button>
-      <button id="tabRegister">Регистрация</button>
-    </div>
-    <input type="text" id="authName" placeholder="Имя (видно в таблице)" maxlength="16" autocomplete="off" style="display:none">
-    <input type="email" id="authEmail" placeholder="Email" autocomplete="off">
-    <input type="password" id="authPassword" placeholder="Пароль (минимум 6 символов)" autocomplete="off">
+    <p>Введи имя, чтобы попасть в таблицу лидеров.<br>Без почты и пароля.</p>
+    <input type="text" id="authName" placeholder="Например: Вася" maxlength="16" autocomplete="off">
     <div id="authMsg" class="auth-error"></div>
-    <button id="authSubmit">Войти</button>
+    <button id="authSubmit">Начать</button>
   </div>
 </div>
 
@@ -205,7 +190,7 @@
     <br>
     <button id="startBtn">Начать урок</button>
     <button id="leadersBtn" class="secondary">🏆 Таблица лидеров</button>
-    <button id="logoutBtn" class="secondary">🚪 Выйти из аккаунта</button>
+    <button id="logoutBtn" class="secondary">🚪 Сменить имя</button>
   </div>
 </div>
 
@@ -261,15 +246,17 @@
       }
       return data;
     },
-    async signUp(email, password) {
-      const data = await this.request('/auth/v1/signup', { method: 'POST', body: { email, password } });
-      if (data && data.access_token) { this.session = data; this.saveSession(); }
-      return data;
-    },
-    async signIn(email, password) {
-      const data = await this.request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
-      this.session = data; this.saveSession();
-      return data;
+    async signInAnonymously() {
+      const data = await this.request('/auth/v1/signup', {
+        method: 'POST',
+        body: {}
+      });
+      if (data && data.access_token) {
+        this.session = data;
+        this.saveSession();
+        return data;
+      }
+      throw new Error(data && data.msg ? data.msg : 'Анонимный вход не сработал');
     },
     async signOut() {
       try { if (this.session && this.session.access_token) await this.request('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
@@ -432,7 +419,7 @@
       try {
         await sb.insertScore({
           user_id: user.id,
-          name: (state.playerName || user.email.split('@')[0]).slice(0, 16),
+          name: (state.playerName || 'Игрок').slice(0, 16),
           score: state.score,
           time: Math.round(state.elapsed * 10) / 10
         });
@@ -981,42 +968,17 @@
   cvs.addEventListener('pointercancel', releasePointer);
 
   // ============================================================
-  //  Авторизация БЕЗ подтверждения почты
+  //  Вход по имени (без почты)
   // ============================================================
   const authScreen    = document.getElementById('authScreen');
   const authName      = document.getElementById('authName');
-  const authEmail     = document.getElementById('authEmail');
-  const authPassword  = document.getElementById('authPassword');
   const authMsg       = document.getElementById('authMsg');
   const authSubmit    = document.getElementById('authSubmit');
-  const tabLogin      = document.getElementById('tabLogin');
-  const tabRegister   = document.getElementById('tabRegister');
   const mainMenu      = document.getElementById('mainMenu');
   const leadersScreen = document.getElementById('leadersScreen');
   const overScreen    = document.getElementById('over');
   const userNameEl    = document.getElementById('userName');
   const userBadge     = document.getElementById('userBadge');
-
-  let authMode = 'login';
-
-  tabLogin.addEventListener('click', () => {
-    authMode = 'login';
-    tabLogin.classList.add('active');
-    tabRegister.classList.remove('active');
-    authName.style.display = 'none';
-    authSubmit.textContent = 'Войти';
-    authMsg.textContent = '';
-    authMsg.className = 'auth-error';
-  });
-  tabRegister.addEventListener('click', () => {
-    authMode = 'register';
-    tabRegister.classList.add('active');
-    tabLogin.classList.remove('active');
-    authName.style.display = 'block';
-    authSubmit.textContent = 'Зарегистрироваться';
-    authMsg.textContent = '';
-    authMsg.className = 'auth-error';
-  });
 
   function setAuthMsg(text, ok = false) {
     authMsg.textContent = text;
@@ -1024,42 +986,37 @@
   }
 
   authSubmit.addEventListener('click', async () => {
-    const email = authEmail.value.trim();
-    const password = authPassword.value;
-    if (!email || !password) { setAuthMsg('Введите email и пароль'); return; }
-    if (password.length < 6) { setAuthMsg('Пароль слишком короткий (мин. 6)'); return; }
+    const name = authName.value.trim();
+    if (name.length < 2) { setAuthMsg('Введи имя (минимум 2 буквы)'); return; }
 
     authSubmit.disabled = true;
-    setAuthMsg('Подождите...', true);
+    setAuthMsg('Заходим...', true);
 
     try {
-      if (authMode === 'login') {
-        await sb.signIn(email, password);
-      } else {
-        const data = await sb.signUp(email, password);
-        // Если сессия не пришла (подтверждение всё ещё включено в Supabase),
-        // пробуем сразу войти по логину/паролю:
-        if (!data || !data.access_token) {
-          await sb.signIn(email, password);
-        }
+      // Если сессии ещё нет — создаём анонимную
+      if (!sb.currentUser()) {
+        await sb.signInAnonymously();
       }
+      state.playerName = name.slice(0, 16);
+      localStorage.setItem('chairName_' + sb.currentUser().id, state.playerName);
       onAuthSuccess();
     } catch (e) {
-      setAuthMsg(e.message || 'Ошибка');
+      setAuthMsg(e.message || 'Ошибка входа. Проверь, что включён Anonymous sign-in в Supabase');
     } finally {
       authSubmit.disabled = false;
     }
   });
 
+  authName.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') authSubmit.click();
+  });
+
   function onAuthSuccess() {
     const user = sb.currentUser();
     if (!user) return;
-    const savedName = localStorage.getItem('chairName_' + user.id);
-    state.playerName = savedName || (authName.value.trim() || user.email.split('@')[0]);
-    if (authMode === 'register' && authName.value.trim()) {
-      localStorage.setItem('chairName_' + user.id, state.playerName);
+    if (!state.playerName) {
+      state.playerName = localStorage.getItem('chairName_' + user.id) || 'Игрок';
     }
-
     userNameEl.textContent = state.playerName;
     userBadge.style.display = 'block';
 
@@ -1095,9 +1052,9 @@
     userBadge.style.display = 'none';
     mainMenu.classList.add('hidden');
     authScreen.classList.remove('hidden');
-    authEmail.value = '';
-    authPassword.value = '';
+    authName.value = '';
     authMsg.textContent = '';
+    state.playerName = '';
   });
 
   document.getElementById('retryBtn').addEventListener('click', () => {
@@ -1144,8 +1101,14 @@
   // ============================================================
   bestEl.textContent = state.best;
 
+  // Если уже есть сессия — сразу в меню (имя подхватится из localStorage)
   if (sb.currentUser()) {
-    onAuthSuccess();
+    const uid = sb.currentUser().id;
+    const savedName = localStorage.getItem('chairName_' + uid);
+    if (savedName) {
+      state.playerName = savedName;
+      onAuthSuccess();
+    }
   }
 })();
 </script>
