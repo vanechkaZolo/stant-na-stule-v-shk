@@ -200,7 +200,7 @@
       <div class="key">A / ← — качает назад</div>
       <div class="key">D / → — возвращает на пол</div>
     </div>
-    <p class="tip">Отпустил кнопку — стул сам плавно опускается на пол. Когда училка смотрит — замри!</p>
+    <p class="tip">Время идёт только пока качаешься! Когда училка смотрит — замри!</p>
     <br>
     <button id="startBtn">Начать урок</button>
     <button id="leadersBtn" class="secondary">🏆 Таблица лидеров</button>
@@ -259,10 +259,7 @@
       return rows && rows.length ? rows[0] : null;
     },
     async createUser(login, password) {
-      return this.request('/rest/v1/users', {
-        method: 'POST',
-        body: { login, password }
-      });
+      return this.request('/rest/v1/users', { method: 'POST', body: { login, password } });
     },
     async insertScore(row) {
       return this.request('/rest/v1/scores', { method: 'POST', body: row });
@@ -289,7 +286,8 @@
   const G = {
     PUSH: 10.5, PULL: 12.0, RETURN_K: 7.5, RETURN_D: 9.0,
     MAX_TILT: 1.15, CATCH_TOL: 0.18, TOL: 0.09, HOLD: 0.14,
-    TARGET_R: 265, SPAWN_DELAY: 0.28
+    TARGET_R: 265, SPAWN_DELAY: 0.28,
+    ROCK_THRESHOLD: 0.12  // минимальный наклон, чтобы время шло
   };
 
   const state = {
@@ -297,8 +295,10 @@
     score: 0, combo: 0, comboTimer: 0,
     best: +(localStorage.getItem('chairBest') || 0),
     target: null, spawnDelay: 0.5, t: 0, shake: 0,
-    particles: [], caughtCooldown: 0, caughtFlash: 0, elapsed: 0,
-    playerName: ''
+    particles: [], caughtCooldown: 0, caughtFlash: 0,
+    elapsed: 0,
+    playerName: '',
+    runSaved: false
   };
   const teacher = { state: 'away', timer: 3, lookDuration: 1.7, turnTime: 0.75 };
   let inputBack = false, inputLevel = false;
@@ -371,16 +371,45 @@
     if (mult >= 3) beep(880, 0.1, 'sine', 0.05);
     state.target = null; state.spawnDelay = G.SPAWN_DELAY;
   }
-  function caught() {
+
+  // Сохранить результат (рекорд + таблица лидеров)
+  async function saveRunResult() {
+    if (state.runSaved) return;
+    if (state.score <= 0) return;
+    state.runSaved = true;
+
+    if (state.score > state.best) {
+      state.best = state.score;
+      localStorage.setItem('chairBest', state.best);
+    }
+
+    if (state.playerName) {
+      try {
+        await sb.insertScore({
+          name: state.playerName.slice(0, 16),
+          score: state.score,
+          time: Math.round(state.elapsed * 10) / 10
+        });
+      } catch (e) { console.warn('Не удалось сохранить результат:', e.message); }
+    }
+  }
+
+  async function caught() {
     if (state.caughtCooldown > 0) return;
     state.caughtCooldown = 1.6;
+
+    // Сохраняем рекорд ДО обнуления очков
+    await saveRunResult();
+
     const lost = state.score;
     state.score = 0; state.combo = 0; state.theta = 0; state.omega = 0;
     state.shake = 16; state.caughtFlash = 1; state.target = null; state.spawnDelay = 1.2;
+
     const p = layout();
     burst(p.px, H * 0.2, 30, '#ff4444'); burst(p.px, H * 0.2, 15, '#ffd166');
     beep(240, 0.3, 'square', 0.1);
     setTimeout(() => beep(180, 0.5, 'square', 0.09), 100);
+
     const msg = document.getElementById('caughtMsg');
     msg.innerHTML = 'СПАЛИЛА!' + (lost > 0 ? `<small>−${lost} очков</small>` : '');
     msg.classList.add('show');
@@ -393,6 +422,7 @@
     state.theta = 0; state.omega = 0; state.score = 0; state.combo = 0; state.comboTimer = 0;
     state.t = 0; state.elapsed = 0; state.target = null; state.spawnDelay = 0.6;
     state.particles.length = 0; state.shake = 0; state.caughtCooldown = 0; state.caughtFlash = 0;
+    state.runSaved = false;
     inputBack = inputLevel = false;
     teacher.state = 'away'; teacher.timer = 3.2;
     document.getElementById('mainMenu').classList.add('hidden');
@@ -404,7 +434,9 @@
   async function gameOver() {
     if (state.over) return;
     state.running = false; state.over = true; state.shake = 18; state.target = null;
-    if (state.score > state.best) { state.best = state.score; localStorage.setItem('chairBest', state.best); }
+
+    await saveRunResult();
+
     beep(220, 0.5, 'sawtooth', 0.08);
     setTimeout(() => beep(140, 0.7, 'sawtooth', 0.06), 120);
     const p = layout();
@@ -413,16 +445,6 @@
     document.getElementById('finalTime').textContent = state.elapsed.toFixed(1) + 'с';
     document.getElementById('finalBest').textContent = state.best;
     setTimeout(() => document.getElementById('over').classList.remove('hidden'), 700);
-
-    if (state.playerName && state.score > 0) {
-      try {
-        await sb.insertScore({
-          name: state.playerName.slice(0, 16),
-          score: state.score,
-          time: Math.round(state.elapsed * 10) / 10
-        });
-      } catch (e) { console.warn('Не удалось сохранить результат:', e.message); }
-    }
   }
 
   function updateTeacher(dt) {
@@ -460,7 +482,7 @@
     }
     if (!state.running) return;
 
-    state.t += dt; state.elapsed += dt;
+    state.t += dt;
     updateTeacher(dt);
 
     if (inputBack && !inputLevel) state.omega -= G.PUSH * dt;
@@ -473,6 +495,11 @@
 
     if (state.theta > 0) { state.theta = 0; if (state.omega > 0) state.omega = 0; }
     if (state.theta < -G.MAX_TILT) { state.theta = -G.MAX_TILT; gameOver(); return; }
+
+    // ВРЕМЯ ИДЁТ ТОЛЬКО КОГДА КАЧАЕШЬСЯ
+    if (Math.abs(state.theta) > G.ROCK_THRESHOLD) {
+      state.elapsed += dt;
+    }
 
     if (state.comboTimer > 0) {
       state.comboTimer -= dt;
