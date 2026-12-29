@@ -386,8 +386,6 @@
 (() => {
   'use strict';
 
-  // Вставь сюда свою base64-картинку школы (начинается с data:image/...)
-  // Если оставить пустым — нарисуется детальный светлый школьный фон.
   const SCHOOL_BG = '';
 
   const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
@@ -420,14 +418,36 @@
     async updateUserCoins(id, coins) {
       return this.request('/rest/v1/users?id=eq.' + id, { method: 'PATCH', body: { coins } });
     },
-    async insertScore(row) { return this.request('/rest/v1/scores', { method: 'POST', body: row }); },
+    async upsertScore(row) {
+      const existing = await this.request(
+        '/rest/v1/scores?name=eq.' + encodeURIComponent(row.name) + '&select=id,score'
+      );
+      if (existing && existing.length) {
+        const cur = existing[0];
+        if (row.score > cur.score) {
+          return this.request('/rest/v1/scores?id=eq.' + cur.id, {
+            method: 'PATCH',
+            body: { score: row.score, time: row.time }
+          });
+        }
+        return null;
+      }
+      return this.request('/rest/v1/scores', { method: 'POST', body: row });
+    },
     async getTopScores(limit = 10) {
-      return this.request('/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=' + limit);
+      const rows = await this.request(
+        '/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=200'
+      );
+      const seen = new Map();
+      for (const r of rows) {
+        if (!seen.has(r.name)) seen.set(r.name, r);
+      }
+      return Array.from(seen.values()).slice(0, limit);
     }
   };
 
   // ============================================================
-  //  ДЕТАЛЬНЫЙ СВЕТЛЫЙ ШКОЛЬНЫЙ ФОН
+  //  Детальный светлый школьный фон
   // ============================================================
   function setupMenuBg() {
     const old = document.getElementById('menuFallbackBg');
@@ -448,7 +468,7 @@
 
     const mw = screen.clientWidth || window.innerWidth;
     const mh = screen.clientHeight || window.innerHeight;
-    const scale = Math.min(mw / 1600, mh / 900);
+
     c.width = Math.floor(1600 * dpr);
     c.height = Math.floor(900 * dpr);
     c.style.width = mw + 'px';
@@ -457,7 +477,6 @@
     const g = c.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // ---- Светлое небо с градиентом ----
     const sky = g.createLinearGradient(0, 0, 0, 620);
     sky.addColorStop(0, '#8ec9f5');
     sky.addColorStop(0.55, '#c6e4fb');
@@ -465,7 +484,6 @@
     g.fillStyle = sky;
     g.fillRect(0, 0, 1600, 900);
 
-    // Солнце
     const sunX = 1340, sunY = 130;
     const sunGlow = g.createRadialGradient(sunX, sunY, 10, sunX, sunY, 260);
     sunGlow.addColorStop(0, 'rgba(255,252,220,0.95)');
@@ -476,7 +494,6 @@
     g.fillStyle = '#fffbe0';
     g.beginPath(); g.arc(sunX, sunY, 56, 0, Math.PI * 2); g.fill();
 
-    // Облака
     function cloud(cx, cy, s, alpha) {
       g.save();
       g.globalAlpha = alpha;
@@ -495,7 +512,6 @@
     cloud(1420, 90, 0.65, 0.6);
     cloud(420, 230, 0.55, 0.5);
 
-    // Лучи солнца
     g.save();
     g.globalAlpha = 0.12;
     g.strokeStyle = '#fff6c8';
@@ -509,7 +525,6 @@
     }
     g.restore();
 
-    // Дальние деревья на фоне
     function tree(x, baseY, h, color, alpha) {
       g.save();
       g.globalAlpha = alpha;
@@ -527,7 +542,6 @@
     tree(1525, 640, 140, '#6d9d63', 0.85);
     tree(1380, 640, 130, '#86b47a', 0.7);
 
-    // ---- Светлая площадка / земля ----
     const ground = g.createLinearGradient(0, 560, 0, 900);
     ground.addColorStop(0, '#d7e8c2');
     ground.addColorStop(0.4, '#a9cf86');
@@ -535,16 +549,12 @@
     g.fillStyle = ground;
     g.fillRect(0, 560, 1600, 340);
 
-    // Тротуар перед школой
     g.fillStyle = '#dcd3c1';
     g.beginPath();
-    g.moveTo(0, 760);
-    g.lineTo(1600, 760);
-    g.lineTo(1600, 860);
-    g.lineTo(0, 860);
-    g.closePath();
-    g.fill();
-    // Плитка
+    g.moveTo(0, 760); g.lineTo(1600, 760);
+    g.lineTo(1600, 860); g.lineTo(0, 860);
+    g.closePath(); g.fill();
+
     g.strokeStyle = 'rgba(140,120,90,0.35)';
     g.lineWidth = 2;
     for (let x = 0; x < 1600; x += 46) {
@@ -554,10 +564,8 @@
       g.beginPath(); g.moveTo(0, y); g.lineTo(1600, y); g.stroke();
     }
 
-    // ---- Школа: объёмное здание ----
     const bx = 430, by = 300, bw = 740, bh = 330;
 
-    // Тень под зданием
     g.save();
     g.globalAlpha = 0.18;
     g.fillStyle = '#1b2a12';
@@ -566,7 +574,6 @@
     g.fill();
     g.restore();
 
-    // Центральный корпус
     g.fillStyle = '#f2f3f5';
     g.beginPath();
     g.moveTo(bx + 120, by);
@@ -578,7 +585,6 @@
     g.closePath();
     g.fill();
 
-    // Лёгкий градиент объёма
     const facade = g.createLinearGradient(bx, by, bx + bw, by + bh);
     facade.addColorStop(0, 'rgba(255,255,255,0.55)');
     facade.addColorStop(0.5, 'rgba(220,230,240,0.15)');
@@ -586,7 +592,6 @@
     g.fillStyle = facade;
     g.fillRect(bx, by + 90, bw, bh - 90);
 
-    // Боковые крылья
     g.fillStyle = '#e9ecf0';
     g.fillRect(bx - 110, by + 120, 110, bh - 120);
     g.fillRect(bx + bw, by + 120, 110, bh - 120);
@@ -594,13 +599,11 @@
     g.fillRect(bx - 110, by + 120, 110, 12);
     g.fillRect(bx + bw, by + 120, 110, 12);
 
-    // Полосатые оранжевые панели на крыльях
     for (const px of [bx - 90, bx - 55, bx + bw + 25, bx + bw + 60]) {
       g.fillStyle = '#ff8a1e';
       g.fillRect(px, by + 145, 18, bh - 160);
     }
 
-    // Крыша (двускатная с тёмным контуром)
     g.fillStyle = '#2c3340';
     g.beginPath();
     g.moveTo(bx - 40, by + 90);
@@ -612,7 +615,6 @@
     g.closePath();
     g.fill();
 
-    // Окна: сетка
     function windowGrid(x0, y0, cols, rows, cw, ch, gapX, gapY) {
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -638,7 +640,7 @@
         }
       }
     }
-    // Центральное большое окно-витраж
+
     g.fillStyle = '#ffffff';
     g.fillRect(bx + 230, by + 120, 280, 130);
     const cg = g.createLinearGradient(bx + 230, by + 120, bx + 510, by + 250);
@@ -647,7 +649,7 @@
     cg.addColorStop(1, '#5e9acb');
     g.fillStyle = cg;
     g.fillRect(bx + 236, by + 126, 268, 118);
-    // Переплёты
+
     g.strokeStyle = 'rgba(255,255,255,0.85)';
     g.lineWidth = 5;
     for (let i = 1; i < 4; i++) {
@@ -661,11 +663,9 @@
     g.lineTo(bx + 504, by + 186);
     g.stroke();
 
-    // Окна по бокам центра
     windowGrid(bx + 50, by + 130, 2, 3, 46, 50, 14, 16);
     windowGrid(bx + 600, by + 130, 2, 3, 46, 50, 14, 16);
 
-    // Часы на фасаде
     g.fillStyle = '#ffffff';
     g.beginPath(); g.arc(bx + 370, by + 96, 26, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#4a3520'; g.lineWidth = 3;
@@ -673,7 +673,6 @@
     g.beginPath(); g.moveTo(bx + 370, by + 96); g.lineTo(bx + 370, by + 80); g.stroke();
     g.beginPath(); g.moveTo(bx + 370, by + 96); g.lineTo(bx + 384, by + 100); g.stroke();
 
-    // Вход: оранжевая зона и двери
     g.fillStyle = '#ff8a1e';
     g.fillRect(bx + 230, by + 270, 280, 60);
     g.fillStyle = '#2f3a46';
@@ -683,7 +682,6 @@
     g.fillRect(bx + 285, by + 285, 26, 40);
     g.fillRect(bx + 395, by + 285, 26, 40);
 
-    // Ступеньки
     g.fillStyle = '#cfc6b4';
     g.fillRect(bx + 250, by + bh, 240, 14);
     g.fillStyle = '#bfb5a2';
@@ -691,16 +689,13 @@
     g.fillStyle = '#ada18c';
     g.fillRect(bx + 220, by + bh + 28, 300, 14);
 
-    // ---- Оранжевые арки/колонны перед входом ----
     function archColumn(cx) {
-      // Тень
       g.save();
       g.globalAlpha = 0.16;
       g.fillStyle = '#1b2a12';
       g.beginPath(); g.ellipse(cx, 742, 34, 12, 0, 0, Math.PI * 2); g.fill();
       g.restore();
 
-      // Колонна
       const colGrad = g.createLinearGradient(cx - 22, 0, cx + 22, 0);
       colGrad.addColorStop(0, '#ff9a3c');
       colGrad.addColorStop(0.5, '#ff7a10');
@@ -708,13 +703,11 @@
       g.fillStyle = colGrad;
       g.fillRect(cx - 20, 420, 40, 320);
 
-      // Белые вставки
       g.fillStyle = '#ffffff';
       g.fillRect(cx - 20, 520, 40, 14);
       g.fillRect(cx - 20, 640, 40, 14);
       g.fillRect(cx - 20, 420, 40, 12);
 
-      // Козырёк-навес (белый с оранжевым)
       g.fillStyle = '#ffffff';
       g.beginPath();
       g.moveTo(cx - 110, 420);
@@ -743,14 +736,12 @@
     archColumn(360);
     archColumn(1240);
 
-    // Дополнительные дальние арки
     g.save();
     g.globalAlpha = 0.55;
     archColumn(180);
     archColumn(1420);
     g.restore();
 
-    // ---- Газоны и цветы ----
     function flowerBed(cx, cy, rx, ry) {
       g.fillStyle = '#4d7a35';
       g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
@@ -770,7 +761,6 @@
     flowerBed(1300, 800, 190, 42);
     flowerBed(760, 870, 260, 40);
 
-    // Кусты
     function bush(cx, cy, r) {
       g.fillStyle = '#4a7a32';
       g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
@@ -785,7 +775,6 @@
     bush(60, 760, 36);
     bush(1550, 760, 36);
 
-    // Фонарь
     function lamp(x, baseY, h) {
       g.strokeStyle = '#7d8794';
       g.lineWidth = 6;
@@ -801,7 +790,6 @@
     lamp(1480, 760, 300);
     lamp(170, 740, 260);
 
-    // Пара скамеек
     function bench(x, y, w) {
       g.fillStyle = '#8a5a2b';
       g.fillRect(x, y, w, 9);
@@ -813,7 +801,6 @@
     bench(200, 780, 110);
     bench(1290, 780, 110);
 
-    // Тёплый блик солнца поверх всего
     const warmth = g.createLinearGradient(0, 0, 1600, 900);
     warmth.addColorStop(0, 'rgba(255,250,220,0.18)');
     warmth.addColorStop(0.5, 'rgba(255,250,220,0.05)');
@@ -1007,7 +994,7 @@
 
     if (state.playerName) {
       try {
-        await sb.insertScore({
+        await sb.upsertScore({
           name: state.playerName.slice(0, 16),
           score: state.score,
           time: Math.round(state.elapsed * 10) / 10
