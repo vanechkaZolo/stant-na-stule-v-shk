@@ -709,4 +709,114 @@ function draw() {
   const L = layout();
   let sx = 0, sy = 0;
   if (state.shake > 0.2) {
-    sx = (Math.random() - 0.5
+    sx = (Math.random() - 0.5) * state.shake;
+    sy = (Math.random() - 0.5) * state.shake;
+  }
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(sx, sy);
+  drawClassroom();
+  drawTeacher();
+  drawArc(L);
+  drawTarget(L);
+  drawChair(L);
+  ctx.restore();
+  drawParticles();
+  drawDanger();
+  drawCaughtFlash();
+}
+
+// --- HUD ---
+const scoreEl = document.getElementById('score');
+const bestEl  = document.getElementById('best');
+const timerEl = document.getElementById('timer');
+const comboEl = document.getElementById('combo');
+const teacherStatusEl = document.getElementById('teacherStatus');
+
+let lastScore = -1, lastBest = -1, lastCombo = -1, lastTime = -1;
+
+function syncHud() {
+  if (state.score !== lastScore) { scoreEl.textContent = state.score; lastScore = state.score; }
+  if (state.best  !== lastBest)  { bestEl.textContent  = state.best;  lastBest  = state.best;  }
+
+  const tShown = Math.round(state.elapsed * 10) / 10;
+  if (tShown !== lastTime) { timerEl.textContent = tShown.toFixed(1) + 'с'; lastTime = tShown; }
+
+  if (state.combo !== lastCombo) {
+    lastCombo = state.combo;
+    if (state.combo > 1) {
+      comboEl.textContent = '×' + Math.min(state.combo, 5) + ' КОМБО';
+      comboEl.classList.add('show');
+    } else {
+      comboEl.classList.remove('show');
+    }
+  }
+
+  if (teacher.state !== lastTeacherState) {
+    lastTeacherState = teacher.state;
+    teacherStatusEl.className = teacher.state;
+    teacherStatusEl.textContent =
+      teacher.state === 'away' ? '✓ Учитель пишет на доске' :
+      teacher.state === 'turning' ? '⚠ Учитель оборачивается...' :
+      '🔴 УЧИТЕЛЬ СМОТРИТ!';
+  }
+}
+
+// --- Игровой цикл ---
+let lastFrame = performance.now();
+function loop(now) {
+  let dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  if (dt > 0.05) dt = 0.05;
+  update(dt);
+  draw();
+  syncHud();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// --- Ввод ---
+function isTypingTarget(t) {
+  if (!t) return false;
+  const tag = t.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || t.isContentEditable;
+}
+
+window.addEventListener('keydown', (e) => {
+  if (isTypingTarget(e.target)) return;
+  const k = (e.key || '').toLowerCase();
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA' || k === 'a' || k === 'ф') { inputBack = true; e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') { inputLevel = true; e.preventDefault(); }
+  if (e.code === 'Space' || e.code === 'Enter') {
+    if (!state.running && !document.getElementById('menuScreen').classList.contains('hidden')) {
+      if (typeof startGame === 'function') startGame();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const k = (e.key || '').toLowerCase();
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA' || k === 'a' || k === 'ф') inputBack = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') inputLevel = false;
+});
+
+const pointers = new Map();
+cvs.addEventListener('pointerdown', (e) => {
+  if (!state.running) return;
+  const isLeft = e.clientX < W / 2;
+  pointers.set(e.pointerId, isLeft);
+  if (isLeft) inputBack = true; else inputLevel = true;
+  try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+});
+
+function releasePointer(e) {
+  pointers.delete(e.pointerId);
+  let b = false, l = false;
+  for (const isLeft of pointers.values()) {
+    if (isLeft) b = true; else l = true;
+  }
+  inputBack = b;
+  inputLevel = l;
+}
+cvs.addEventListener('pointerup', releasePointer);
+cvs.addEventListener('pointercancel', releasePointer);
