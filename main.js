@@ -314,3 +314,4 @@ try {
     }).catch(() => onAuthSuccess());
   }
 } catch (e) {}
+initAuth();
