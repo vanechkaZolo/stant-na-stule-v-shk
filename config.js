@@ -2,27 +2,24 @@
 //  КОНФИГУРАЦИЯ ИГРЫ
 // ============================================================
 
-// --- Supabase ---
 const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
 
-// --- Физика и правила ---
 const GAME_CFG = {
-  PUSH: 10.5,           // сила откидывания назад
-  PULL: 12.0,           // сила возврата на пол
-  RETURN_K: 7.5,        // жёсткость возврата
-  RETURN_D: 9.0,        // демпфирование
-  MAX_TILT: 1.15,       // макс. наклон (рад) — дальше падение
-  CATCH_TOL: 0.18,      // зона поимки училкой
-  TOL: 0.09,            // допуск сбора монеты
-  HOLD: 0.14,           // сколько держать в зоне
-  TARGET_R: 265,        // радиус орбиты монет
-  SPAWN_DELAY: 0.28,    // пауза между монетами
-  ROCK_THRESHOLD: 0.12, // наклон, при котором идёт время
-  COIN_RATE: 10         // 1 монета = 10 очков
+  PUSH: 10.5,
+  PULL: 12.0,
+  RETURN_K: 7.5,
+  RETURN_D: 9.0,
+  MAX_TILT: 1.15,
+  CATCH_TOL: 0.18,
+  TOL: 0.09,
+  HOLD: 0.14,
+  TARGET_R: 265,
+  SPAWN_DELAY: 0.28,
+  ROCK_THRESHOLD: 0.12,
+  COIN_RATE: 10
 };
 
-// --- Скины и кейс ---
 const SKINS = [
   { id: 'skin1', name: 'Зелёный костюм',      chance: 30, sell: 15, rarity: 'Обычный' },
   { id: 'skin2', name: 'Санта',               chance: 20, sell: 20, rarity: 'Необычный' },
@@ -32,14 +29,20 @@ const SKINS = [
   { id: 'skin6', name: 'Наушники',            chance: 10, sell: 40, rarity: 'Эпический' }
 ];
 
-const CASE_COST = 100; // стоимость открытия рюкзака
+const CASE_COST = 100;
+const SCHOOL_BG = '';
 
-// --- Фон меню (если хочешь вставить base64-картинку) ---
-const SCHOOL_BG = ''; // например: 'data:image/jpeg;base64,...'
+function loadOwnedSkins() {
+  try {
+    const raw = localStorage.getItem('chairOwnedSkins');
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
 
-// ============================================================
-//  ГЛОБАЛЬНОЕ СОСТОЯНИЕ ИГРЫ
-// ============================================================
 window.state = {
   running: false,
   over: false,
@@ -60,34 +63,8 @@ window.state = {
   playerName: '',
   playerId: null,
   coins: +(localStorage.getItem('chairCoins') || 0),
-  ownedSkins: [],
-  activeSkin: 'default',
+  ownedSkins: loadOwnedSkins(),
+  activeSkin: localStorage.getItem('chairActiveSkin') || 'default',
   runSaved: false,
   overReason: 'fall'
 };
-// Защита от ReferenceError — функции всегда будут определены
-if (typeof window.updateCoinUI !== 'function') {
-  window.updateCoinUI = function() {
-    const st = window.state || { coins: 0 };
-    const el = document.getElementById('coinBalance');
-    if (el) el.textContent = st.coins;
-    const shopEl = document.getElementById('shopCoins');
-    if (shopEl) shopEl.textContent = st.coins;
-  };
-}
-
-if (typeof window.renderCoinIcons !== 'function') {
-  window.renderCoinIcons = function() {
-    if (typeof drawSausageCoin !== 'function') return;
-    const icon = document.getElementById('coinIcon');
-    if (icon) {
-      const ictx = icon.getContext('2d');
-      ictx.clearRect(0, 0, icon.width, icon.height);
-      drawSausageCoin(ictx, icon.width);
-    }
-  };
-}
-
-if (typeof window.setupMenuBg !== 'function') {
-  window.setupMenuBg = function() {};
-}
