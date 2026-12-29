@@ -220,16 +220,13 @@ function updateTeacher(dt) {
   }
   if (teacher.state === 'look' && state.running && !state.over) {
     if (state.gameMode === 'music') {
-      if (typeof musicState !== 'undefined' &&
-          musicState.linearX > musicState.zoneStart &&
-          musicState.linearX < musicState.zoneEnd) {
+      if (typeof musicState !== 'undefined' && musicState.active) {
         caught();
       }
     } else {
       if (Math.abs(state.theta) > G.CATCH_TOL) caught();
     }
   }
-}
 
 function update(dt) {
   if (state.gameMode === 'music') {
