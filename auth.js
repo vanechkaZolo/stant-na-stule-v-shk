@@ -1,7 +1,6 @@
 // ============================================================
-//  SUPABASE-КЛИЕНТ + АВТОРИЗАЦИЯ
+//  SUPABASE-КЛИЕНТ
 // ============================================================
-
 const sb = {
   headers() {
     return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
@@ -39,8 +38,7 @@ const sb = {
       const cur = existing[0];
       if (row.score > cur.score) {
         return this.request('/rest/v1/scores?id=eq.' + cur.id, {
-          method: 'PATCH',
-          body: { score: row.score, time: row.time }
+          method: 'PATCH', body: { score: row.score, time: row.time }
         });
       }
       return null;
@@ -52,15 +50,29 @@ const sb = {
       '/rest/v1/scores?select=name,score,time,created_at&order=score.desc&limit=200'
     );
     const seen = new Map();
-    for (const r of rows) {
-      if (!seen.has(r.name)) seen.set(r.name, r);
-    }
+    for (const r of rows) if (!seen.has(r.name)) seen.set(r.name, r);
     return Array.from(seen.values()).slice(0, limit);
   }
 };
 
 // ============================================================
-//  АВТОРИЗАЦИЯ UI
+//  СОСТОЯНИЕ ИГРЫ
+// ============================================================
+const state = {
+  running: false, over: false, theta: 0, omega: 0,
+  score: 0, combo: 0, comboTimer: 0,
+  best: +(localStorage.getItem('chairBest') || 0),
+  target: null, spawnDelay: 0.5, t: 0, shake: 0,
+  particles: [], caughtCooldown: 0, caughtFlash: 0,
+  elapsed: 0,
+  playerName: '', playerId: null,
+  coins: +(localStorage.getItem('chairCoins') || 0),
+  ownedSkins: [], activeSkin: 'default',
+  runSaved: false, overReason: 'fall'
+};
+
+// ============================================================
+//  АВТОРИЗАЦИЯ UI (инициализация после загрузки DOM)
 // ============================================================
 let authMode = 'login';
 
@@ -75,11 +87,6 @@ function initAuth() {
   const menuScreen    = document.getElementById('menuScreen');
   const userNameEl    = document.getElementById('userName');
   const userBadge     = document.getElementById('userBadge');
-
-  if (!authSubmit) {
-    console.error('auth.js: не найдены элементы формы входа');
-    return;
-  }
 
   function setMsg(text, ok = false) {
     authMsg.textContent = text;
@@ -138,13 +145,12 @@ function initAuth() {
       }
 
       localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
-
       userNameEl.textContent = state.playerName;
       userBadge.style.display = 'block';
 
-      if (typeof window.updateCoinUI === 'function') window.updateCoinUI();
-      if (typeof window.renderCoinIcons === 'function') window.renderCoinIcons();
-      if (typeof window.setupMenuBg === 'function') window.setupMenuBg();
+      if (typeof updateCoinUI === 'function') updateCoinUI();
+      if (typeof renderCoinIcons === 'function') renderCoinIcons();
+      if (typeof setupMenuBg === 'function') setupMenuBg();
 
       authScreen.classList.add('hidden');
       menuScreen.classList.remove('hidden');
