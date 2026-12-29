@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>🪑 Качайся на стуле — школа</title>
-<link rel="stylesheet" href="style.css?v=200">
+<link rel="stylesheet" href="style.css?v=600">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -57,6 +57,17 @@
         <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="modeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>📚 Выбери урок</h1>
+    <button class="menu-item play-btn" id="modeChair">Урок русского 🇷🇺</button>
+    <p style="font-size:13px;opacity:.65;margin-top:4px">Качайся на стуле, пока учитель не видит</p>
+    <button class="menu-item play-btn" id="modeMusic" style="margin-top:16px">Урок музыки 🎵</button>
+    <p style="font-size:13px;opacity:.65;margin-top:4px">Пили парту линейкой, пока учительница не видит</p>
+    <button id="modeBackBtn" class="secondary" style="margin-top:18px">Назад</button>
   </div>
 </div>
 
@@ -119,10 +130,11 @@
   </div>
 </div>
 
-<script src="config.js?v=500"></script>
-<script src="auth.js?v=500"></script>
-<script src="game.js?v=500"></script>
-<script src="shop.js?v=500"></script>
-<script src="main.js?v=500"></script>
+<script src="config.js?v=600"></script>
+<script src="auth.js?v=600"></script>
+<script src="game.js?v=600"></script>
+<script src="shop.js?v=600"></script>
+<script src="music.js?v=600"></script>
+<script src="main.js?v=600"></script>
 </body>
 </html>
