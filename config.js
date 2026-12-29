@@ -36,3 +36,28 @@ const CASE_COST = 100; // стоимость открытия рюкзака
 
 // --- Фон меню (если хочешь вставить base64-картинку) ---
 const SCHOOL_BG = ''; // например: 'data:image/jpeg;base64,...'
+const state = {
+  running: false,
+  over: false,
+  theta: 0,
+  omega: 0,
+  score: 0,
+  combo: 0,
+  comboTimer: 0,
+  best: +(localStorage.getItem('chairBest') || 0),
+  target: null,
+  spawnDelay: 0.5,
+  t: 0,
+  shake: 0,
+  particles: [],
+  caughtCooldown: 0,
+  caughtFlash: 0,
+  elapsed: 0,
+  playerName: '',
+  playerId: null,
+  coins: +(localStorage.getItem('chairCoins') || 0),
+  ownedSkins: [],
+  activeSkin: 'default',
+  runSaved: false,
+  overReason: 'fall'
+};
