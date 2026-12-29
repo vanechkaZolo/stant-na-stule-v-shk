@@ -1,6 +1,7 @@
 // ============================================================
-//  SUPABASE-КЛИЕНТ
+//  SUPABASE-КЛИЕНТ + АВТОРИЗАЦИЯ
 // ============================================================
+
 const sb = {
   headers() {
     return { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
@@ -56,37 +57,23 @@ const sb = {
 };
 
 // ============================================================
-//  СОСТОЯНИЕ ИГРЫ
-// ============================================================
-const state = {
-  running: false, over: false, theta: 0, omega: 0,
-  score: 0, combo: 0, comboTimer: 0,
-  best: +(localStorage.getItem('chairBest') || 0),
-  target: null, spawnDelay: 0.5, t: 0, shake: 0,
-  particles: [], caughtCooldown: 0, caughtFlash: 0,
-  elapsed: 0,
-  playerName: '', playerId: null,
-  coins: +(localStorage.getItem('chairCoins') || 0),
-  ownedSkins: [], activeSkin: 'default',
-  runSaved: false, overReason: 'fall'
-};
-
-// ============================================================
-//  АВТОРИЗАЦИЯ UI (инициализация после загрузки DOM)
+//  АВТОРИЗАЦИЯ UI
 // ============================================================
 let authMode = 'login';
 
 function initAuth() {
-  const authScreen    = document.getElementById('authScreen');
-  const authLogin     = document.getElementById('authLogin');
-  const authPassword  = document.getElementById('authPassword');
-  const authMsg       = document.getElementById('authMsg');
-  const authSubmit    = document.getElementById('authSubmit');
-  const tabLogin      = document.getElementById('tabLogin');
-  const tabRegister   = document.getElementById('tabRegister');
-  const menuScreen    = document.getElementById('menuScreen');
-  const userNameEl    = document.getElementById('userName');
-  const userBadge     = document.getElementById('userBadge');
+  const authScreen   = document.getElementById('authScreen');
+  const authLogin    = document.getElementById('authLogin');
+  const authPassword = document.getElementById('authPassword');
+  const authMsg      = document.getElementById('authMsg');
+  const authSubmit   = document.getElementById('authSubmit');
+  const tabLogin     = document.getElementById('tabLogin');
+  const tabRegister  = document.getElementById('tabRegister');
+  const menuScreen   = document.getElementById('menuScreen');
+  const userNameEl   = document.getElementById('userName');
+  const userBadge    = document.getElementById('userBadge');
+
+  if (!authSubmit) return;
 
   function setMsg(text, ok = false) {
     authMsg.textContent = text;
