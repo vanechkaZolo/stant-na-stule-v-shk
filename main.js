@@ -165,7 +165,51 @@ function startGame() {
   inputLevel = false;
   teacher.state = 'away';
   teacher.timer = 3.2;
+// Если пользователь уже входил — сразу в меню
+try {
+  const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
+  if (saved && saved.login) {
+    state.playerName = saved.login;
+    state.activeSkin = localStorage.getItem('chairActiveSkin') || 'default';
+    const localCoins = +(localStorage.getItem('chairCoins') || 0);
 
+    sb.findUser(saved.login).then(row => {
+      if (row) {
+        state.playerId = row.id;
+        const dbCoins = (typeof row.coins === 'number') ? row.coins : 0;
+        // Берём максимум из локальных и из базы — чтобы не потерять
+        state.coins = Math.max(localCoins, dbCoins);
+        localStorage.setItem('chairCoins', state.coins);
+
+        // Если локально больше — синхронизируем в базу
+        if (state.coins > dbCoins) {
+          sb.updateUser(state.playerId, { coins: state.coins }).catch(() => {});
+        }
+
+        if (typeof row.owned_skins === 'string') {
+          state.ownedSkins = row.owned_skins ? row.owned_skins.split(',').filter(Boolean) : [];
+        }
+        if (typeof row.active_skin === 'string' && row.active_skin) {
+          state.activeSkin = row.active_skin;
+        }
+      } else {
+        state.coins = localCoins;
+      }
+      authScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      updateCoinUI();
+      renderCoinIcons();
+      setupMenuBg();
+    }).catch(() => {
+      state.coins = localCoins;
+      authScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      updateCoinUI();
+      renderCoinIcons();
+      setupMenuBg();
+    });
+  }
+} catch (e) {}
   menuScreen.classList.add('hidden');
   leadersScreen.classList.add('hidden');
   shopScreen.classList.add('hidden');
