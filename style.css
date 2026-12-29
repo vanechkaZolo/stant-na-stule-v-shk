@@ -337,3 +337,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   transform: translateX(-50%);
   z-index: 3;
 }
+#modeScreen .card { max-width: 420px; }
+#modeScreen .menu-item { margin-bottom: 10px; }
+#modeScreen h1 { margin-bottom: 18px; }
