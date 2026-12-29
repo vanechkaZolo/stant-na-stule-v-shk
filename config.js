@@ -24,19 +24,23 @@ const GAME_CFG = {
 
 // --- Скины и кейс ---
 const SKINS = [
-  { id: 'skin1', name: 'Зелёный костюм',        chance: 30, sell: 15, rarity: 'Обычный' },
-  { id: 'skin2', name: 'Санта',                 chance: 20, sell: 20, rarity: 'Необычный' },
-  { id: 'skin3', name: 'Кофта Nike',            chance: 15, sell: 30, rarity: 'Редкий' },
-  { id: 'skin4', name: 'Белая футболка',        chance: 10, sell: 40, rarity: 'Эпический' },
-  { id: 'skin5', name: 'Кепка и серые штаны',   chance: 15, sell: 30, rarity: 'Редкий' },
-  { id: 'skin6', name: 'Наушники',              chance: 10, sell: 40, rarity: 'Эпический' }
+  { id: 'skin1', name: 'Зелёный костюм',      chance: 30, sell: 15, rarity: 'Обычный' },
+  { id: 'skin2', name: 'Санта',               chance: 20, sell: 20, rarity: 'Необычный' },
+  { id: 'skin3', name: 'Кофта Nike',          chance: 15, sell: 30, rarity: 'Редкий' },
+  { id: 'skin4', name: 'Белая футболка',      chance: 10, sell: 40, rarity: 'Эпический' },
+  { id: 'skin5', name: 'Кепка и серые штаны', chance: 15, sell: 30, rarity: 'Редкий' },
+  { id: 'skin6', name: 'Наушники',            chance: 10, sell: 40, rarity: 'Эпический' }
 ];
 
 const CASE_COST = 100; // стоимость открытия рюкзака
 
 // --- Фон меню (если хочешь вставить base64-картинку) ---
 const SCHOOL_BG = ''; // например: 'data:image/jpeg;base64,...'
-const state = {
+
+// ============================================================
+//  ГЛОБАЛЬНОЕ СОСТОЯНИЕ ИГРЫ
+// ============================================================
+window.state = {
   running: false,
   over: false,
   theta: 0,
