@@ -65,3 +65,29 @@ window.state = {
   runSaved: false,
   overReason: 'fall'
 };
+// Защита от ReferenceError — функции всегда будут определены
+if (typeof window.updateCoinUI !== 'function') {
+  window.updateCoinUI = function() {
+    const st = window.state || { coins: 0 };
+    const el = document.getElementById('coinBalance');
+    if (el) el.textContent = st.coins;
+    const shopEl = document.getElementById('shopCoins');
+    if (shopEl) shopEl.textContent = st.coins;
+  };
+}
+
+if (typeof window.renderCoinIcons !== 'function') {
+  window.renderCoinIcons = function() {
+    if (typeof drawSausageCoin !== 'function') return;
+    const icon = document.getElementById('coinIcon');
+    if (icon) {
+      const ictx = icon.getContext('2d');
+      ictx.clearRect(0, 0, icon.width, icon.height);
+      drawSausageCoin(ictx, icon.width);
+    }
+  };
+}
+
+if (typeof window.setupMenuBg !== 'function') {
+  window.setupMenuBg = function() {};
+}
