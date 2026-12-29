@@ -132,4 +132,1210 @@
 <script src="shop.js"></script>
 <script src="main.js"></script>
 </body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🪑 Качайся на стуле — школа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span>ОЧКИ</span><strong id="score">0</strong></div>
+  <div class="stat center"><span>ВРЕМЯ</span><strong id="timer">0.0с</strong></div>
+  <div class="stat right"><span>РЕКОРД</span><strong id="best">0</strong></div>
+</div>
+
+<div id="userBadge" style="display:none">👤 <span id="userName"></span></div>
+<div id="teacherStatus" class="away">✓ Учитель пишет на доске</div>
+<div id="combo"></div>
+<div id="caughtMsg"></div>
+
+<!-- ВХОД -->
+<div id="authScreen" class="overlay">
+  <div class="card">
+    <h1>🏫 Вход в класс</h1>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Вход</button>
+      <button id="tabRegister">Регистрация</button>
+    </div>
+    <input type="text" id="authLogin" placeholder="Логин" maxlength="20" autocomplete="off">
+    <input type="password" id="authPassword" placeholder="Пароль (мин. 6)" autocomplete="off">
+    <div id="authMsg" class="auth-error"></div>
+    <button id="authSubmit">Войти</button>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div id="menuScreen" class="hidden">
+  <img id="menuBg" alt="Школа">
+  <div id="menuShade"></div>
+  <div class="menu-content">
+    <div class="menu-header">
+      <div class="menu-titles">
+        <div class="menu-logo">КАЧАЙСЯ<br>НА СТУЛЕ</div>
+        <div class="menu-sub">Школьная переменка</div>
+      </div>
+      <div class="coin-badge">
+        <canvas id="coinIcon" width="60" height="60"></canvas>
+        <span id="coinBalance">0</span>
+      </div>
+    </div>
+    <div class="menu-body">
+      <div class="menu-items">
+        <button class="menu-item play-btn" id="menuPlay">Играть</button>
+        <button class="menu-item" id="menuShop">Магазин</button>
+        <button class="menu-item" id="menuWardrobe">Гардероб</button>
+        <button class="menu-item" id="menuLeaders">Таблица лидеров</button>
+        <button class="menu-item logout-btn" id="menuLogout">Выйти из аккаунта</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН -->
+<div id="shopScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🛒 Магазин</h1>
+    <p>Баланс: <strong id="shopCoins">0</strong> 🪙</p>
+    <p style="font-size:13px;opacity:.65">1 монета = 10 очков</p>
+    <div class="shop-row">
+      <div>
+        <div class="shop-name">🎒 Рюкзак со скинами</div>
+        <div class="shop-desc">Случайный скин. Повтор продаётся</div>
+      </div>
+      <div class="shop-price">100 🪙</div>
+    </div>
+    <button id="openCaseBtn">Открыть рюкзак (100 🪙)</button>
+    <button id="shopBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- КЕЙС -->
+<div id="caseScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🎒 Открытие рюкзака</h1>
+    <div class="roulette-wrap">
+      <div class="roulette-strip" id="rouletteStrip"></div>
+      <div class="roulette-pointer"></div>
+    </div>
+    <div id="caseResult" style="min-height:40px;font-size:16px;font-weight:700"></div>
+    <button id="caseBackBtn" class="secondary">Закрыть</button>
+  </div>
+</div>
+
+<!-- ГАРДЕРОБ -->
+<div id="wardrobeScreen" class="overlay hidden">
+  <div class="card">
+    <h1>👕 Гардероб</h1>
+    <p style="font-size:13px;opacity:.65">Выбери скин для игры</p>
+    <div class="skin-grid" id="wardrobeGrid"></div>
+    <button id="wardrobeBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="leadersScreen" class="overlay hidden">
+  <div class="card">
+    <h1>🏆 Таблица лидеров</h1>
+    <div id="leadersList"><div class="empty">Загрузка...</div></div>
+    <button id="leadersBackBtn" class="secondary">Назад</button>
+  </div>
+</div>
+
+<!-- ПРОИГРЫШ -->
+<div id="over" class="overlay hidden">
+  <div class="card">
+    <h1 id="overTitle">💥 Ты упал со стула!</h1>
+    <p>Очки: <strong id="finalScore">0</strong></p>
+    <p>Время: <strong id="finalTime">0.0с</strong></p>
+    <p>Монеты: <strong id="finalCoins">+0</strong></p>
+    <p>Рекорд: <strong id="finalBest">0</strong></p>
+    <br>
+    <button id="retryBtn">Ещё раз</button>
+    <button id="menuBtn" class="secondary">В меню</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="game.js"></script>
+<script src="shop.js"></script>
+<script src="main.js"></script>
+</body>
 </html>
