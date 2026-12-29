@@ -187,7 +187,7 @@ function saveRunResult() {
   }
 }
 
-// --- Конец игры (БЕЗ await — экран появляется сразу) ---
+// --- Конец игры ---
 function gameOver(reason) {
   if (state.over) return;
   state.running = false;
@@ -266,7 +266,8 @@ document.getElementById('menuLogout').addEventListener('click', () => {
   authScreen.classList.remove('hidden');
   document.getElementById('authLogin').value = '';
   document.getElementById('authPassword').value = '';
-  setAuthMsg('');
+  const authMsg = document.getElementById('authMsg');
+  if (authMsg) { authMsg.textContent = ''; authMsg.className = 'auth-error'; }
 });
 
 document.getElementById('retryBtn').addEventListener('click', () => {
@@ -292,6 +293,7 @@ document.getElementById('caseBackBtn').addEventListener('click', () => {
 // --- Инициализация ---
 bestEl.textContent = state.best;
 renderCoinIcons();
+initAuth();
 
 // Если пользователь уже входил — сразу в меню
 try {
@@ -310,8 +312,11 @@ try {
           state.activeSkin = row.active_skin;
         }
       }
-      onAuthSuccess();
-    }).catch(() => onAuthSuccess());
+      authScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      updateCoinUI();
+      renderCoinIcons();
+      setupMenuBg();
+    }).catch(() => {});
   }
 } catch (e) {}
-initAuth();
