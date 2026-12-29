@@ -2,16 +2,18 @@
 //  ГЛАВНЫЙ ФАЙЛ: меню, старт/проигрыш, кнопки, сохранение
 // ============================================================
 
-const menuScreen    = document.getElementById('menuScreen');
-const shopScreen    = document.getElementById('shopScreen');
-const caseScreen    = document.getElementById('caseScreen');
+const menuScreen     = document.getElementById('menuScreen');
+const shopScreen     = document.getElementById('shopScreen');
+const caseScreen     = document.getElementById('caseScreen');
 const wardrobeScreen = document.getElementById('wardrobeScreen');
-const leadersScreen = document.getElementById('leadersScreen');
-const overScreen    = document.getElementById('over');
-const userNameEl    = document.getElementById('userName');
-const userBadge     = document.getElementById('userBadge');
-const authScreen    = document.getElementById('authScreen');
+const leadersScreen  = document.getElementById('leadersScreen');
+const overScreen     = document.getElementById('over');
+const userNameEl     = document.getElementById('userName');
+const userBadge      = document.getElementById('userBadge');
+const authScreen     = document.getElementById('authScreen');
+const bestElMain     = document.getElementById('best');
 
+// --- Фон меню ---
 function setupMenuBg() {
   const old = document.getElementById('menuFallbackBg');
   if (old) old.remove();
@@ -120,6 +122,7 @@ function setupMenuBg() {
   archColumn(1240);
 }
 
+// --- Старт игры ---
 function startGame() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 
@@ -155,6 +158,7 @@ function startGame() {
   document.getElementById('caughtMsg').classList.remove('show');
 }
 
+// --- Сохранение результата ---
 function saveRunResult() {
   if (state.runSaved) return;
   if (state.score <= 0) return;
@@ -179,6 +183,7 @@ function saveRunResult() {
   }
 }
 
+// --- Конец игры ---
 function gameOver(reason) {
   if (state.over) return;
   state.running = false;
@@ -214,6 +219,7 @@ function gameOver(reason) {
   overScreen.classList.remove('hidden');
 }
 
+// --- Кнопки меню ---
 document.getElementById('menuPlay').addEventListener('click', startGame);
 
 document.getElementById('menuShop').addEventListener('click', () => {
@@ -247,11 +253,22 @@ document.getElementById('leadersBackBtn').addEventListener('click', () => {
   leadersScreen.classList.add('hidden');
 });
 
+// --- Выход из аккаунта (с сохранением прогресса) ---
 document.getElementById('menuLogout').addEventListener('click', () => {
+  if (state.playerName) {
+    saveLocalBackup();
+  }
+  const pending = syncUserData();
+
   localStorage.removeItem('chairUser');
   localStorage.removeItem('chairDirty');
+
   state.playerName = '';
   state.playerId = null;
+  state.coins = 0;
+  state.ownedSkins = [];
+  state.activeSkin = 'default';
+
   userBadge.style.display = 'none';
   menuScreen.classList.add('hidden');
   authScreen.classList.remove('hidden');
@@ -259,6 +276,10 @@ document.getElementById('menuLogout').addEventListener('click', () => {
   document.getElementById('authPassword').value = '';
   const authMsg = document.getElementById('authMsg');
   if (authMsg) { authMsg.textContent = ''; authMsg.className = 'auth-error'; }
+
+  pending.finally(() => {
+    updateCoinUI();
+  });
 });
 
 document.getElementById('retryBtn').addEventListener('click', () => {
@@ -274,25 +295,26 @@ document.getElementById('menuBtn').addEventListener('click', () => {
   setupMenuBg();
 });
 
+// --- Кейс ---
 document.getElementById('openCaseBtn').addEventListener('click', openCase);
 document.getElementById('caseBackBtn').addEventListener('click', () => {
   caseScreen.classList.add('hidden');
   shopScreen.classList.remove('hidden');
 });
 
-bestEl.textContent = state.best;
+// --- Инициализация ---
+if (bestElMain) bestElMain.textContent = state.best;
 renderCoinIcons();
 initAuth();
 
+// Если пользователь уже входил — сразу в меню
 try {
   const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
   if (saved && saved.login) {
     state.playerName = saved.login;
     sb.findUser(saved.login).then(row => {
-      const dirty = localStorage.getItem('chairDirty') === '1';
-      const playedNow = state.running || state.score > 0 || state.over;
       if (row) {
-        applyServerUser(row, dirty || playedNow);
+        applyUserData(row, saved.login);
       } else {
         updateCoinUI();
       }
