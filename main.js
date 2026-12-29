@@ -320,3 +320,20 @@ try {
     }).catch(() => {});
   }
 } catch (e) {}
+// --- UI монет (чтобы не зависеть от других файлов) ---
+function updateCoinUI() {
+  const el = document.getElementById('coinBalance');
+  if (el) el.textContent = state.coins;
+  const shopEl = document.getElementById('shopCoins');
+  if (shopEl) shopEl.textContent = state.coins;
+}
+
+function renderCoinIcons() {
+  if (typeof drawSausageCoin !== 'function') return;
+  const icon = document.getElementById('coinIcon');
+  if (icon) {
+    const ictx = icon.getContext('2d');
+    ictx.clearRect(0, 0, icon.width, icon.height);
+    drawSausageCoin(ictx, icon.width);
+  }
+}
