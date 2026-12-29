@@ -2,7 +2,6 @@
 //  МАГАЗИН, КЕЙС-РЮКЗАК, ГАРДЕРОБ, ЛИДЕРБОРД
 // ============================================================
 
-// --- Мини-отрисовка скинов (для карточек и рулетки) ---
 function drawSkin(ctx, w, h, skinId) {
   ctx.clearRect(0, 0, w, h);
   const cx = w / 2;
@@ -18,7 +17,6 @@ function drawSkin(ctx, w, h, skinId) {
                      (skinId === 'skin5') ? '#1b1b1b' :
                      (skinId === 'skin6') ? '#1b1b1b' : '#3a7bd5';
 
-  // Стул
   ctx.strokeStyle = '#7a8696';
   ctx.lineWidth = Math.max(2, w * 0.025);
   ctx.beginPath();
@@ -34,7 +32,6 @@ function drawSkin(ctx, w, h, skinId) {
   ctx.fillStyle = '#c9945c';
   ctx.fillRect(cx - w * 0.28, h * 0.12, w * 0.56, h * 0.36);
 
-  // Ноги
   ctx.strokeStyle = pantsColor;
   ctx.lineWidth = w * 0.16;
   ctx.lineCap = 'round';
@@ -44,13 +41,11 @@ function drawSkin(ctx, w, h, skinId) {
   ctx.lineTo(cx + w * 0.24, h * 0.85);
   ctx.stroke();
 
-  // Обувь
   ctx.fillStyle = '#111';
   ctx.beginPath();
   ctx.ellipse(cx + w * 0.28, h * 0.88, w * 0.1, h * 0.04, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Туловище
   ctx.strokeStyle = shirtColor;
   ctx.lineWidth = w * 0.22;
   ctx.beginPath();
@@ -58,7 +53,6 @@ function drawSkin(ctx, w, h, skinId) {
   ctx.lineTo(cx - w * 0.04, h * 0.32);
   ctx.stroke();
 
-  // Полоски Nike (3)
   if (skinId === 'skin3') {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = w * 0.025;
@@ -69,35 +63,26 @@ function drawSkin(ctx, w, h, skinId) {
     ctx.lineTo(cx - w * 0.01, h * 0.30);
     ctx.stroke();
   }
-
-  // Санта (2)
   if (skinId === 'skin2') {
     ctx.fillStyle = '#fff';
     ctx.fillRect(cx - w * 0.14, h * 0.5, w * 0.22, h * 0.035);
     ctx.fillRect(cx - w * 0.15, h * 0.24, w * 0.24, h * 0.035);
   }
-
-  // Принт (4)
   if (skinId === 'skin4') {
     ctx.fillStyle = '#333';
     ctx.beginPath();
     ctx.arc(cx - w * 0.04, h * 0.40, w * 0.05, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Принт (5)
   if (skinId === 'skin5') {
     ctx.fillStyle = '#e03131';
     ctx.fillRect(cx - w * 0.08, h * 0.38, w * 0.08, h * 0.05);
   }
-
-  // Принт (6)
   if (skinId === 'skin6') {
     ctx.fillStyle = '#2fbf5a';
     ctx.fillRect(cx - w * 0.08, h * 0.39, w * 0.08, h * 0.05);
   }
 
-  // Рука
   ctx.strokeStyle = '#f2c49b';
   ctx.lineWidth = w * 0.08;
   ctx.beginPath();
@@ -105,19 +90,16 @@ function drawSkin(ctx, w, h, skinId) {
   ctx.lineTo(cx + w * 0.12, h * 0.42);
   ctx.stroke();
 
-  // Голова
   ctx.fillStyle = '#f2c49b';
   ctx.beginPath();
   ctx.arc(cx - w * 0.02, h * 0.22, w * 0.13, 0, Math.PI * 2);
   ctx.fill();
 
-  // Волосы
   ctx.fillStyle = '#3a2a1a';
   ctx.beginPath();
   ctx.arc(cx - w * 0.02, h * 0.22, w * 0.13, Math.PI * 1.05, Math.PI * 2.05);
   ctx.fill();
 
-  // Шапка Санты (2)
   if (skinId === 'skin2') {
     ctx.fillStyle = '#e03131';
     ctx.beginPath();
@@ -132,8 +114,6 @@ function drawSkin(ctx, w, h, skinId) {
     ctx.arc(cx + w * 0.13, h * 0.08, w * 0.04, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Кепка (5)
   if (skinId === 'skin5') {
     ctx.fillStyle = '#8a1f1f';
     ctx.beginPath();
@@ -141,14 +121,10 @@ function drawSkin(ctx, w, h, skinId) {
     ctx.fill();
     ctx.fillRect(cx - w * 0.18, h * 0.19, w * 0.34, h * 0.03);
   }
-
-  // Очки (4)
   if (skinId === 'skin4') {
     ctx.fillStyle = '#111';
     ctx.fillRect(cx - w * 0.12, h * 0.21, w * 0.16, h * 0.03);
   }
-
-  // Наушники (6)
   if (skinId === 'skin6') {
     ctx.strokeStyle = '#111';
     ctx.lineWidth = w * 0.04;
@@ -162,7 +138,6 @@ function drawSkin(ctx, w, h, skinId) {
     ctx.fill();
   }
 
-  // Глаз
   ctx.fillStyle = '#1a1a1a';
   ctx.beginPath();
   ctx.arc(cx + w * 0.02, h * 0.22, w * 0.018, 0, Math.PI * 2);
@@ -180,9 +155,6 @@ function drawSkinMini(canvas, skinId) {
   drawSkin(ctx, w, h, skinId);
 }
 
-// ============================================================
-//  КЕЙС / РУЛЕТКА
-// ============================================================
 function pickWeighted() {
   const total = SKINS.reduce((s, sk) => s + sk.chance, 0);
   let r = Math.random() * total;
@@ -202,11 +174,7 @@ function openCase() {
     return;
   }
 
-  state.coins -= CASE_COST;
-  updateCoinUI();
-  if (state.playerId) {
-    sb.updateUser(state.playerId, { coins: state.coins }).catch(() => {});
-  }
+  setCoins(state.coins - CASE_COST);
 
   const won = pickWeighted();
   const alreadyOwned = state.ownedSkins.includes(won.id);
@@ -260,36 +228,24 @@ function openCase() {
   setTimeout(() => {
     caseOpening = false;
     if (alreadyOwned) {
-      state.coins += won.sell;
-      updateCoinUI();
-      if (state.playerId) {
-        sb.updateUser(state.playerId, { coins: state.coins }).catch(() => {});
-      }
+      addCoins(won.sell);
       resultEl.innerHTML = `🎉 Выпал повтор: <b>${won.name}</b><br>Продано за +${won.sell} 🪙`;
     } else {
       state.ownedSkins.push(won.id);
+      saveLocalProgress(true);
+      syncUserData();
       updateCoinUI();
-      if (state.playerId) {
-        sb.updateUser(state.playerId, {
-          owned_skins: state.ownedSkins.join(','),
-          coins: state.coins
-        }).catch(() => {});
-      }
       resultEl.innerHTML = `🎉 Новый скин: <b>${won.name}</b><br>Добавлен в гардероб!`;
     }
     beep(660, 0.2, 'triangle', 0.1);
   }, 4700);
 }
 
-// ============================================================
-//  ГАРДЕРОБ
-// ============================================================
 function renderWardrobe() {
   const grid = document.getElementById('wardrobeGrid');
   if (!grid) return;
   grid.innerHTML = '';
 
-  // Кнопка «Стандартный»
   const def = document.createElement('div');
   def.className = 'skin-card' + (state.activeSkin === 'default' ? ' active' : '');
   const c0 = document.createElement('canvas');
@@ -303,10 +259,8 @@ function renderWardrobe() {
   def.appendChild(l0);
   def.addEventListener('click', () => {
     state.activeSkin = 'default';
-    localStorage.setItem('chairActiveSkin', 'default');
-    if (state.playerId) {
-      sb.updateUser(state.playerId, { active_skin: 'default' }).catch(() => {});
-    }
+    saveLocalProgress(true);
+    syncUserData();
     renderWardrobe();
   });
   grid.appendChild(def);
@@ -334,10 +288,8 @@ function renderWardrobe() {
     if (owned) {
       card.addEventListener('click', () => {
         state.activeSkin = sk.id;
-        localStorage.setItem('chairActiveSkin', sk.id);
-        if (state.playerId) {
-          sb.updateUser(state.playerId, { active_skin: sk.id }).catch(() => {});
-        }
+        saveLocalProgress(true);
+        syncUserData();
         renderWardrobe();
       });
     }
@@ -345,9 +297,6 @@ function renderWardrobe() {
   });
 }
 
-// ============================================================
-//  ТАБЛИЦА ЛИДЕРОВ
-// ============================================================
 function renderLeaders(rows) {
   const box = document.getElementById('leadersList');
   if (!box) return;
