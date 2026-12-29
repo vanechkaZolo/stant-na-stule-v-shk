@@ -1,8 +1,9 @@
 // ============================================================
-//  ГЛАВНЫЙ ФАЙЛ: меню, старт/проигрыш, кнопки, сохранение
+//  ГЛАВНЫЙ ФАЙЛ: меню, выбор режима, старт/проигрыш
 // ============================================================
 
 const menuScreen     = document.getElementById('menuScreen');
+const modeScreen     = document.getElementById('modeScreen');
 const shopScreen     = document.getElementById('shopScreen');
 const caseScreen     = document.getElementById('caseScreen');
 const wardrobeScreen = document.getElementById('wardrobeScreen');
@@ -13,7 +14,6 @@ const userBadge      = document.getElementById('userBadge');
 const authScreen     = document.getElementById('authScreen');
 const bestElMain     = document.getElementById('best');
 
-// --- Фон меню ---
 function setupMenuBg() {
   const old = document.getElementById('menuFallbackBg');
   if (old) old.remove();
@@ -122,10 +122,10 @@ function setupMenuBg() {
   archColumn(1240);
 }
 
-// --- Старт игры ---
-function startGame() {
+function startGame(mode) {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 
+  state.gameMode = mode || 'chair';
   state.running = true;
   state.over = false;
   state.theta = 0;
@@ -149,7 +149,12 @@ function startGame() {
   teacher.state = 'away';
   teacher.timer = 3.2;
 
+  if (state.gameMode === 'music' && typeof resetMusic === 'function') {
+    resetMusic();
+  }
+
   menuScreen.classList.add('hidden');
+  modeScreen.classList.add('hidden');
   leadersScreen.classList.add('hidden');
   shopScreen.classList.add('hidden');
   caseScreen.classList.add('hidden');
@@ -158,7 +163,6 @@ function startGame() {
   document.getElementById('caughtMsg').classList.remove('show');
 }
 
-// --- Сохранение результата ---
 function saveRunResult() {
   if (state.runSaved) return;
   if (state.score <= 0) return;
@@ -183,7 +187,6 @@ function saveRunResult() {
   }
 }
 
-// --- Конец игры ---
 function gameOver(reason) {
   if (state.over) return;
   state.running = false;
@@ -208,8 +211,8 @@ function gameOver(reason) {
 
   const title = document.getElementById('overTitle');
   title.textContent = state.overReason === 'caught'
-    ? '👩‍🏫 Училка спалила!'
-    : '💥 Ты упал со стула!';
+    ? (state.gameMode === 'music' ? '👩‍🏫 Учительница спалила!' : '👩‍🏫 Училка спалила!')
+    : (state.gameMode === 'music' ? '💥 Тебя выгнали с урока!' : '💥 Ты упал со стула!');
 
   document.getElementById('finalScore').textContent = state.score;
   document.getElementById('finalTime').textContent = state.elapsed.toFixed(1) + 'с';
@@ -219,8 +222,17 @@ function gameOver(reason) {
   overScreen.classList.remove('hidden');
 }
 
-// --- Кнопки меню ---
-document.getElementById('menuPlay').addEventListener('click', startGame);
+document.getElementById('menuPlay').addEventListener('click', () => {
+  menuScreen.classList.add('hidden');
+  modeScreen.classList.remove('hidden');
+});
+
+document.getElementById('modeChair').addEventListener('click', () => startGame('chair'));
+document.getElementById('modeMusic').addEventListener('click', () => startGame('music'));
+document.getElementById('modeBackBtn').addEventListener('click', () => {
+  modeScreen.classList.add('hidden');
+  menuScreen.classList.remove('hidden');
+});
 
 document.getElementById('menuShop').addEventListener('click', () => {
   updateCoinUI();
@@ -253,11 +265,8 @@ document.getElementById('leadersBackBtn').addEventListener('click', () => {
   leadersScreen.classList.add('hidden');
 });
 
-// --- Выход из аккаунта (с сохранением прогресса) ---
 document.getElementById('menuLogout').addEventListener('click', () => {
-  if (state.playerName) {
-    saveLocalBackup();
-  }
+  if (state.playerName) saveLocalBackup();
   const pending = syncUserData();
 
   localStorage.removeItem('chairUser');
@@ -277,14 +286,12 @@ document.getElementById('menuLogout').addEventListener('click', () => {
   const authMsg = document.getElementById('authMsg');
   if (authMsg) { authMsg.textContent = ''; authMsg.className = 'auth-error'; }
 
-  pending.finally(() => {
-    updateCoinUI();
-  });
+  pending.finally(() => updateCoinUI());
 });
 
 document.getElementById('retryBtn').addEventListener('click', () => {
   overScreen.classList.add('hidden');
-  startGame();
+  startGame(state.gameMode);
 });
 
 document.getElementById('menuBtn').addEventListener('click', () => {
@@ -295,29 +302,23 @@ document.getElementById('menuBtn').addEventListener('click', () => {
   setupMenuBg();
 });
 
-// --- Кейс ---
 document.getElementById('openCaseBtn').addEventListener('click', openCase);
 document.getElementById('caseBackBtn').addEventListener('click', () => {
   caseScreen.classList.add('hidden');
   shopScreen.classList.remove('hidden');
 });
 
-// --- Инициализация ---
 if (bestElMain) bestElMain.textContent = state.best;
 renderCoinIcons();
 initAuth();
 
-// Если пользователь уже входил — сразу в меню
 try {
   const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
   if (saved && saved.login) {
     state.playerName = saved.login;
     sb.findUser(saved.login).then(row => {
-      if (row) {
-        applyUserData(row, saved.login);
-      } else {
-        updateCoinUI();
-      }
+      if (row) applyUserData(row, saved.login);
+      else updateCoinUI();
       authScreen.classList.add('hidden');
       menuScreen.classList.remove('hidden');
       renderCoinIcons();
