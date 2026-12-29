@@ -1,21 +1,10 @@
-// ============================================================
-//  КОНФИГУРАЦИЯ ИГРЫ
-// ============================================================
-
 const SUPABASE_URL = 'https://rgziboocdyujxjulajhj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_16nZlcnY03HymPxbm7STIA_h62AIdiK';
 
 const GAME_CFG = {
-  PUSH: 10.5,
-  PULL: 12.0,
-  RETURN_K: 7.5,
-  RETURN_D: 9.0,
-  MAX_TILT: 1.15,
-  CATCH_TOL: 0.18,
-  TOL: 0.09,
-  HOLD: 0.14,
-  TARGET_R: 265,
-  SPAWN_DELAY: 0.28,
+  PUSH: 10.5, PULL: 12.0, RETURN_K: 7.5, RETURN_D: 9.0,
+  MAX_TILT: 1.15, CATCH_TOL: 0.18, TOL: 0.09, HOLD: 0.14,
+  TARGET_R: 265, SPAWN_DELAY: 0.28,
   ROCK_THRESHOLD: 0.12,
   COIN_RATE: 10
 };
@@ -38,9 +27,7 @@ function loadOwnedSkins() {
     if (!raw) return [];
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? arr : [];
-  } catch (e) {
-    return [];
-  }
+  } catch (e) { return []; }
 }
 
 window.state = {
@@ -66,5 +53,6 @@ window.state = {
   ownedSkins: loadOwnedSkins(),
   activeSkin: localStorage.getItem('chairActiveSkin') || 'default',
   runSaved: false,
-  overReason: 'fall'
+  overReason: 'fall',
+  gameMode: 'chair'
 };
