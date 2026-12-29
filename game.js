@@ -29,7 +29,6 @@ const teacher = { state: 'away', timer: 3, lookDuration: 1.7, turnTime: 0.75 };
 let inputBack = false, inputLevel = false;
 let lastTeacherState = '';
 
-// --- Утилиты ---
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -107,7 +106,6 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
-// --- Монета с сосиской в тесте ---
 function drawSausageCoin(targetCtx, size) {
   const r = size / 2;
   targetCtx.save();
@@ -169,7 +167,6 @@ function renderCoinIcons() {
   }
 }
 
-// --- Логика спавна и сбора ---
 function spawnTarget() {
   const maxA = G.MAX_TILT - 0.15;
   const angle = -(0.15 + Math.random() * (maxA - 0.15));
@@ -222,12 +219,24 @@ function updateTeacher(dt) {
     }
   }
   if (teacher.state === 'look' && state.running && !state.over) {
-    if (Math.abs(state.theta) > G.CATCH_TOL) caught();
+    if (state.gameMode === 'music') {
+      if (typeof musicState !== 'undefined' &&
+          musicState.linearX > musicState.zoneStart &&
+          musicState.linearX < musicState.zoneEnd) {
+        caught();
+      }
+    } else {
+      if (Math.abs(state.theta) > G.CATCH_TOL) caught();
+    }
   }
 }
 
-// --- Основной апдейт ---
 function update(dt) {
+  if (state.gameMode === 'music') {
+    updateMusic(dt);
+    return;
+  }
+
   updateParticles(dt);
   if (state.caughtFlash > 0) state.caughtFlash = Math.max(0, state.caughtFlash - dt * 2.2);
   if (state.caughtCooldown > 0) state.caughtCooldown = Math.max(0, state.caughtCooldown - dt);
@@ -293,7 +302,6 @@ function update(dt) {
   }
 }
 
-// --- Отрисовка сцены ---
 function drawClassroom() {
   const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.72);
   wallGrad.addColorStop(0, '#e8dcc0');
@@ -337,11 +345,11 @@ function drawClassroom() {
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(240, 240, 220, 0.78)';
   ctx.font = `bold ${Math.min(46, bbH * 0.24)}px serif`;
-  ctx.fillText('Не качайся на стуле!', W / 2, bbY + bbH * 0.34);
+  ctx.fillText(state.gameMode === 'music' ? 'Урок музыки' : 'Не качайся на стуле!', W / 2, bbY + bbH * 0.34);
 
   ctx.font = `${Math.min(22, bbH * 0.11)}px serif`;
   ctx.fillStyle = 'rgba(240, 240, 220, 0.5)';
-  ctx.fillText('Домашнее задание: §12, упр. 3', W / 2, bbY + bbH * 0.62);
+  ctx.fillText(state.gameMode === 'music' ? 'Выучить гаммы' : 'Домашнее задание: §12, упр. 3', W / 2, bbY + bbH * 0.62);
 
   ctx.strokeStyle = 'rgba(240, 240, 220, 0.4)';
   ctx.lineWidth = 2;
@@ -591,7 +599,6 @@ function drawChair(L) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Стул
   ctx.strokeStyle = '#7a8696';
   ctx.lineWidth = 8;
   ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(-40, -100); ctx.stroke();
@@ -609,7 +616,6 @@ function drawChair(L) {
   ctx.closePath();
   ctx.fill();
 
-  // --- Скин ---
   const active = state.activeSkin && state.activeSkin !== 'default' ? state.activeSkin : null;
   const skin = active && typeof SKINS !== 'undefined' ? SKINS.find(s => s.id === active) : null;
 
@@ -626,13 +632,11 @@ function drawChair(L) {
     if (skin.id === 'skin6') { shirtColor = '#1b1b1b'; pantsColor = '#1f2328'; armColor = '#1b1b1b'; }
   }
 
-  // Нога
   ctx.strokeStyle = pantsColor;
   ctx.lineWidth = 22;
   ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(55, -112); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(55, -112); ctx.lineTo(60, -50); ctx.stroke();
 
-  // Кроссовок
   ctx.fillStyle = '#1a1a1a';
   ctx.beginPath();
   ctx.ellipse(62, -48, 15, 9, 0, 0, Math.PI * 2);
@@ -640,32 +644,26 @@ function drawChair(L) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(50, -52, 24, 3);
 
-  // Туловище
   ctx.strokeStyle = shirtColor;
   ctx.lineWidth = 30;
   ctx.beginPath(); ctx.moveTo(-2, -120); ctx.lineTo(-8, -200); ctx.stroke();
 
-  // Рука
   ctx.strokeStyle = armColor;
   ctx.lineWidth = 16;
   ctx.beginPath(); ctx.moveTo(-5, -195); ctx.lineTo(25, -155); ctx.stroke();
   ctx.fillStyle = '#f2c49b';
   ctx.beginPath(); ctx.arc(28, -152, 9, 0, Math.PI * 2); ctx.fill();
 
-  // Голова
   ctx.fillStyle = '#f2c49b';
   ctx.beginPath(); ctx.arc(-10, -232, 28, 0, Math.PI * 2); ctx.fill();
 
-  // Волосы
   ctx.fillStyle = '#3a2a1a';
   ctx.beginPath(); ctx.arc(-10, -232, 28, Math.PI * 1.05, Math.PI * 2.05); ctx.fill();
 
-  // Глаз
   const worried = Math.abs(state.theta) > G.MAX_TILT * 0.6;
   ctx.fillStyle = '#1a1a1a';
   ctx.beginPath(); ctx.arc(2, -234, worried ? 4 : 3.2, 0, Math.PI * 2); ctx.fill();
 
-  // Рот
   if (worried) {
     ctx.fillStyle = '#4a2a1a';
     ctx.beginPath();
@@ -706,6 +704,11 @@ function drawCaughtFlash() {
 }
 
 function draw() {
+  if (state.gameMode === 'music') {
+    drawMusic();
+    return;
+  }
+
   const L = layout();
   let sx = 0, sy = 0;
   if (state.shake > 0.2) {
@@ -726,7 +729,6 @@ function draw() {
   drawCaughtFlash();
 }
 
-// --- HUD ---
 const scoreEl = document.getElementById('score');
 const bestEl  = document.getElementById('best');
 const timerEl = document.getElementById('timer');
@@ -755,14 +757,20 @@ function syncHud() {
   if (teacher.state !== lastTeacherState) {
     lastTeacherState = teacher.state;
     teacherStatusEl.className = teacher.state;
-    teacherStatusEl.textContent =
-      teacher.state === 'away' ? '✓ Учитель пишет на доске' :
-      teacher.state === 'turning' ? '⚠ Учитель оборачивается...' :
-      '🔴 УЧИТЕЛЬ СМОТРИТ!';
+    if (state.gameMode === 'music') {
+      teacherStatusEl.textContent =
+        teacher.state === 'away' ? '✓ Учительница пишет ноты' :
+        teacher.state === 'turning' ? '⚠ Учительница оборачивается...' :
+        '🔴 УЧИТЕЛЬНИЦА СМОТРИТ!';
+    } else {
+      teacherStatusEl.textContent =
+        teacher.state === 'away' ? '✓ Учитель пишет на доске' :
+        teacher.state === 'turning' ? '⚠ Учитель оборачивается...' :
+        '🔴 УЧИТЕЛЬ СМОТРИТ!';
+    }
   }
 }
 
-// --- Игровой цикл ---
 let lastFrame = performance.now();
 function loop(now) {
   let dt = (now - lastFrame) / 1000;
@@ -775,7 +783,6 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-// --- Ввод ---
 function isTypingTarget(t) {
   if (!t) return false;
   const tag = t.tagName;
@@ -789,7 +796,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD' || k === 'd' || k === 'в') { inputLevel = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'Enter') {
     if (!state.running && !document.getElementById('menuScreen').classList.contains('hidden')) {
-      if (typeof startGame === 'function') startGame();
+      if (typeof startGame === 'function') startGame(state.gameMode);
     }
   }
 });
