@@ -12,25 +12,6 @@ const userNameEl    = document.getElementById('userName');
 const userBadge     = document.getElementById('userBadge');
 const authScreen    = document.getElementById('authScreen');
 
-// --- UI монет ---
-function updateCoinUI() {
-  const el = document.getElementById('coinBalance');
-  if (el) el.textContent = state.coins;
-  const shopEl = document.getElementById('shopCoins');
-  if (shopEl) shopEl.textContent = state.coins;
-}
-
-function renderCoinIcons() {
-  if (typeof drawSausageCoin !== 'function') return;
-  const icon = document.getElementById('coinIcon');
-  if (icon) {
-    const ictx = icon.getContext('2d');
-    ictx.clearRect(0, 0, icon.width, icon.height);
-    drawSausageCoin(ictx, icon.width);
-  }
-}
-
-// --- Фон меню ---
 function setupMenuBg() {
   const old = document.getElementById('menuFallbackBg');
   if (old) old.remove();
@@ -139,7 +120,6 @@ function setupMenuBg() {
   archColumn(1240);
 }
 
-// --- Старт игры ---
 function startGame() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 
@@ -165,51 +145,7 @@ function startGame() {
   inputLevel = false;
   teacher.state = 'away';
   teacher.timer = 3.2;
-// Если пользователь уже входил — сразу в меню
-try {
-  const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
-  if (saved && saved.login) {
-    state.playerName = saved.login;
-    state.activeSkin = localStorage.getItem('chairActiveSkin') || 'default';
-    const localCoins = +(localStorage.getItem('chairCoins') || 0);
 
-    sb.findUser(saved.login).then(row => {
-      if (row) {
-        state.playerId = row.id;
-        const dbCoins = (typeof row.coins === 'number') ? row.coins : 0;
-        // Берём максимум из локальных и из базы — чтобы не потерять
-        state.coins = Math.max(localCoins, dbCoins);
-        localStorage.setItem('chairCoins', state.coins);
-
-        // Если локально больше — синхронизируем в базу
-        if (state.coins > dbCoins) {
-          sb.updateUser(state.playerId, { coins: state.coins }).catch(() => {});
-        }
-
-        if (typeof row.owned_skins === 'string') {
-          state.ownedSkins = row.owned_skins ? row.owned_skins.split(',').filter(Boolean) : [];
-        }
-        if (typeof row.active_skin === 'string' && row.active_skin) {
-          state.activeSkin = row.active_skin;
-        }
-      } else {
-        state.coins = localCoins;
-      }
-      authScreen.classList.add('hidden');
-      menuScreen.classList.remove('hidden');
-      updateCoinUI();
-      renderCoinIcons();
-      setupMenuBg();
-    }).catch(() => {
-      state.coins = localCoins;
-      authScreen.classList.add('hidden');
-      menuScreen.classList.remove('hidden');
-      updateCoinUI();
-      renderCoinIcons();
-      setupMenuBg();
-    });
-  }
-} catch (e) {}
   menuScreen.classList.add('hidden');
   leadersScreen.classList.add('hidden');
   shopScreen.classList.add('hidden');
@@ -219,7 +155,6 @@ try {
   document.getElementById('caughtMsg').classList.remove('show');
 }
 
-// --- Сохранение результата (не блокирует UI) ---
 function saveRunResult() {
   if (state.runSaved) return;
   if (state.score <= 0) return;
@@ -227,12 +162,7 @@ function saveRunResult() {
 
   const earnedCoins = Math.floor(state.score / G.COIN_RATE);
   if (earnedCoins > 0) {
-    state.coins += earnedCoins;
-    localStorage.setItem('chairCoins', state.coins);
-    updateCoinUI();
-    if (state.playerId) {
-      sb.updateUser(state.playerId, { coins: state.coins }).catch(() => {});
-    }
+    addCoins(earnedCoins);
   }
 
   if (state.score > state.best) {
@@ -249,7 +179,6 @@ function saveRunResult() {
   }
 }
 
-// --- Конец игры ---
 function gameOver(reason) {
   if (state.over) return;
   state.running = false;
@@ -285,7 +214,6 @@ function gameOver(reason) {
   overScreen.classList.remove('hidden');
 }
 
-// --- Кнопки меню ---
 document.getElementById('menuPlay').addEventListener('click', startGame);
 
 document.getElementById('menuShop').addEventListener('click', () => {
@@ -321,6 +249,7 @@ document.getElementById('leadersBackBtn').addEventListener('click', () => {
 
 document.getElementById('menuLogout').addEventListener('click', () => {
   localStorage.removeItem('chairUser');
+  localStorage.removeItem('chairDirty');
   state.playerName = '';
   state.playerId = null;
   userBadge.style.display = 'none';
@@ -345,40 +274,38 @@ document.getElementById('menuBtn').addEventListener('click', () => {
   setupMenuBg();
 });
 
-// --- Кейс ---
 document.getElementById('openCaseBtn').addEventListener('click', openCase);
 document.getElementById('caseBackBtn').addEventListener('click', () => {
   caseScreen.classList.add('hidden');
   shopScreen.classList.remove('hidden');
 });
 
-// --- Инициализация ---
 bestEl.textContent = state.best;
 renderCoinIcons();
 initAuth();
 
-// Если пользователь уже входил — сразу в меню
 try {
   const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
   if (saved && saved.login) {
     state.playerName = saved.login;
-    state.activeSkin = localStorage.getItem('chairActiveSkin') || 'default';
     sb.findUser(saved.login).then(row => {
+      const dirty = localStorage.getItem('chairDirty') === '1';
+      const playedNow = state.running || state.score > 0 || state.over;
       if (row) {
-        state.playerId = row.id;
-        if (typeof row.coins === 'number') state.coins = row.coins;
-        if (typeof row.owned_skins === 'string') {
-          state.ownedSkins = row.owned_skins ? row.owned_skins.split(',').filter(Boolean) : [];
-        }
-        if (typeof row.active_skin === 'string' && row.active_skin) {
-          state.activeSkin = row.active_skin;
-        }
+        applyServerUser(row, dirty || playedNow);
+      } else {
+        updateCoinUI();
       }
+      authScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+      renderCoinIcons();
+      setupMenuBg();
+    }).catch(() => {
       authScreen.classList.add('hidden');
       menuScreen.classList.remove('hidden');
       updateCoinUI();
       renderCoinIcons();
       setupMenuBg();
-    }).catch(() => {});
+    });
   }
 } catch (e) {}
