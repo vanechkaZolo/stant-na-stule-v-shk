@@ -1,5 +1,5 @@
 // ============================================================
-//  SUPABASE-КЛИЕНТ + АВТОРИЗАЦИЯ
+//  SUPABASE-КЛИЕНТ + АВТОРИЗАЦИЯ + СИНХРОНИЗАЦИЯ
 // ============================================================
 
 const sb = {
@@ -56,6 +56,95 @@ const sb = {
   }
 };
 
+// --- UI монет ---
+function updateCoinUI() {
+  const el = document.getElementById('coinBalance');
+  if (el) el.textContent = state.coins;
+  const shopEl = document.getElementById('shopCoins');
+  if (shopEl) shopEl.textContent = state.coins;
+}
+
+function renderCoinIcons() {
+  if (typeof drawSausageCoin !== 'function') return;
+  const icon = document.getElementById('coinIcon');
+  if (icon) {
+    const ictx = icon.getContext('2d');
+    ictx.clearRect(0, 0, icon.width, icon.height);
+    drawSausageCoin(ictx, icon.width);
+  }
+}
+
+// --- Локальное сохранение и синхронизация ---
+function saveLocalProgress(markDirty = true) {
+  localStorage.setItem('chairCoins', state.coins);
+  localStorage.setItem('chairOwnedSkins', JSON.stringify(state.ownedSkins || []));
+  localStorage.setItem('chairActiveSkin', state.activeSkin || 'default');
+  if (markDirty) localStorage.setItem('chairDirty', '1');
+}
+
+let syncChain = Promise.resolve();
+
+function syncUserData() {
+  if (!state.playerId) return;
+  const payload = {
+    coins: state.coins,
+    owned_skins: (state.ownedSkins || []).join(','),
+    active_skin: state.activeSkin || 'default'
+  };
+
+  syncChain = syncChain
+    .then(() => sb.updateUser(state.playerId, payload))
+    .then(() => {
+      const same =
+        payload.coins === state.coins &&
+        payload.owned_skins === (state.ownedSkins || []).join(',') &&
+        payload.active_skin === (state.activeSkin || 'default');
+      if (same) localStorage.setItem('chairDirty', '0');
+    })
+    .catch(e => console.warn('syncUserData error:', e.message));
+}
+
+function setCoins(val) {
+  state.coins = Math.max(0, Math.floor(val));
+  saveLocalProgress(true);
+  updateCoinUI();
+  syncUserData();
+}
+
+function addCoins(delta) {
+  setCoins(state.coins + delta);
+}
+
+function applyServerUser(row, keepLocal) {
+  if (!row) return;
+  state.playerId = row.id;
+
+  if (!keepLocal) {
+    state.coins = typeof row.coins === 'number' ? row.coins : 0;
+    if (typeof row.owned_skins === 'string') {
+      state.ownedSkins = row.owned_skins ? row.owned_skins.split(',').filter(Boolean) : [];
+    } else {
+      state.ownedSkins = [];
+    }
+    state.activeSkin = row.active_skin || 'default';
+    saveLocalProgress(false);
+    localStorage.setItem('chairDirty', '0');
+  } else {
+    if (typeof row.owned_skins === 'string') {
+      const serverSkins = row.owned_skins ? row.owned_skins.split(',').filter(Boolean) : [];
+      state.ownedSkins = Array.from(new Set([...(state.ownedSkins || []), ...serverSkins]));
+    }
+    if ((!state.activeSkin || state.activeSkin === 'default') && row.active_skin) {
+      state.activeSkin = row.active_skin;
+    }
+    saveLocalProgress(true);
+    syncUserData();
+  }
+
+  updateCoinUI();
+  renderCoinIcons();
+}
+
 // ============================================================
 //  АВТОРИЗАЦИЯ UI
 // ============================================================
@@ -111,32 +200,38 @@ function initAuth() {
         const existing = await sb.findUser(login);
         if (existing) throw new Error('Такой логин уже занят');
         await sb.createUser(login, password);
+
+        state.playerName = login.slice(0, 16);
+        const row = await sb.findUser(login);
+        state.playerId = row ? row.id : null;
+        state.coins = 0;
+        state.ownedSkins = [];
+        state.activeSkin = 'default';
+
+        localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
+        saveLocalProgress(true);
+        syncUserData();
       } else {
         const user = await sb.findUser(login);
         if (!user) throw new Error('Игрок с таким логином не найден');
         if (user.password !== password) throw new Error('Неверный пароль');
+
+        state.playerName = login.slice(0, 16);
+
+        const saved = JSON.parse(localStorage.getItem('chairUser') || 'null');
+        const sameUser = saved && saved.login === login;
+        const dirty = localStorage.getItem('chairDirty') === '1';
+        const keepLocal = sameUser && dirty;
+
+        applyServerUser(user, keepLocal);
+        localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
       }
 
-      state.playerName = login.slice(0, 16);
-      const userRow = await sb.findUser(login);
-      state.playerId = userRow ? userRow.id : null;
-
-      if (userRow) {
-        if (typeof userRow.coins === 'number') state.coins = userRow.coins;
-        if (typeof userRow.owned_skins === 'string') {
-          state.ownedSkins = userRow.owned_skins ? userRow.owned_skins.split(',').filter(Boolean) : [];
-        }
-        if (typeof userRow.active_skin === 'string') {
-          state.activeSkin = userRow.active_skin || 'default';
-        }
-      }
-
-      localStorage.setItem('chairUser', JSON.stringify({ login: state.playerName }));
       userNameEl.textContent = state.playerName;
       userBadge.style.display = 'block';
 
-      if (typeof updateCoinUI === 'function') updateCoinUI();
-      if (typeof renderCoinIcons === 'function') renderCoinIcons();
+      updateCoinUI();
+      renderCoinIcons();
       if (typeof setupMenuBg === 'function') setupMenuBg();
 
       authScreen.classList.add('hidden');
